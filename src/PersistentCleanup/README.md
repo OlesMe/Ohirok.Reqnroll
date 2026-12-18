@@ -2,7 +2,7 @@
 
 Cleanup for Reqnroll tests that survives failed, crashed and interrupted runs.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## The problem
 
@@ -160,6 +160,6 @@ Rules for cleanup methods:
 
 ## See also
 
-- [`src/PluginChains.Sdk/README.md`](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md) for the shared plugin runtime and generator infrastructure.
-- [`src/Reporting/Ohirok.Reporting.History.Core/README.md`](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Core/README.md) for the same pattern of core-plus-storage history packages.
+- [`src/PluginChains.Sdk/README.md`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md) for the shared plugin runtime and generator infrastructure.
+- [`src/Reporting/Ohirok.Reporting.History.Core/README.md`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Core/README.md) for the same pattern of core-plus-storage history packages.
 - Implementation folders under `src/PersistentCleanup/` for the specific storage adapters and bootstrap code.

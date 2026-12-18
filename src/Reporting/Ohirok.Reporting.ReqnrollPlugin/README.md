@@ -32,6 +32,6 @@ The formatter itself is enabled by including `ohirokReport` in the `formatters` 
 
 ## Related docs
 
-- [Ohirok.Reporting](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md): the `reporting` and `reportingHistory` settings
-- [Ohirok.Reporting.Core](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Core/README.md)
-- [Ohirok.Reporting.History.Core](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Core/README.md)
+- [Ohirok.Reporting](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md): the `reporting` and `reportingHistory` settings
+- [Ohirok.Reporting.Core](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Core/README.md)
+- [Ohirok.Reporting.History.Core](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Core/README.md)

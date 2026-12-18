@@ -4,9 +4,9 @@ Expected failures (`xfail`) and allowed failures (`afail`) for a single step.
 
 Use it when a failure is known and should stay visible, but should not turn the run red: known bugs, an unreliable third-party service, a plugin you are testing that is supposed to fail in a controlled way.
 
-The markers are written as comments above a step, using [StepHashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md), so the feature file stays valid Gherkin.
+The markers are written as comments above a step, using [StepHashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md), so the feature file stays valid Gherkin.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md): a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md): a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## Installation
 
@@ -54,7 +54,7 @@ A matching exception is caught and the scenario continues; a pass is fine too. A
 
 ### Type patterns
 
-The text after the marker is part of a hashtag, so the [hashtag rules](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md#rules) apply: **no spaces**, and trailing punctuation becomes part of the pattern (`#xfail:ArgumentException.` will not match).
+The text after the marker is part of a hashtag, so the [hashtag rules](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md#rules) apply: **no spaces**, and trailing punctuation becomes part of the pattern (`#xfail:ArgumentException.` will not match).
 
 ```text
 #xfail:ArgumentException              the exception type
@@ -92,7 +92,7 @@ Scenario: external gateway is unreliable
 
 ### Testing a plugin that is supposed to fail
 
-Mark the step that must fail with `#xfail` and let the rest of the scenario verify the plugin changed behavior as expected. When the plugin under test fails the scenario outside any of your steps (from a hook or from code it injects), tag the scenario with `@xfail:<ExceptionType>` instead - see [Scenario tags](#scenario-tags-for-failures-outside-the-steps). If the plugin under test also wraps step execution, set the `Order` values explicitly so XFail wraps it from the outside (see the [SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md)).
+Mark the step that must fail with `#xfail` and let the rest of the scenario verify the plugin changed behavior as expected. When the plugin under test fails the scenario outside any of your steps (from a hook or from code it injects), tag the scenario with `@xfail:<ExceptionType>` instead - see [Scenario tags](#scenario-tags-for-failures-outside-the-steps). If the plugin under test also wraps step execution, set the `Order` values explicitly so XFail wraps it from the outside (see the [SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md)).
 
 ## Scenario tags: for failures outside the steps
 
@@ -119,7 +119,7 @@ Their main use is testing plugins that are supposed to make a scenario fail wher
 in a step, prefer the hashtag on that step: a scenario tag also accepts the same failure coming from a different step,
 so it says less about what is expected.
 
-- `AfterScenario` hooks are **not** covered. The tag wraps the generated test method, and Reqnroll runs `AfterScenario` hooks later, from the test class's teardown method, after the method has already passed or failed. A failure in an `AfterScenario` hook of such a scenario fails the test as usual. Covering it would mean moving the end of the scenario into the wrapper; that is not done, since the tag exists mainly to test plugins and none of the Ohirok plugins fails a scenario from an `AfterScenario` hook. If you need it, please [open an issue](https://github.com/olesme/ohirok.reqnroll/issues) with your case.
+- `AfterScenario` hooks are **not** covered. The tag wraps the generated test method, and Reqnroll runs `AfterScenario` hooks later, from the test class's teardown method, after the method has already passed or failed. A failure in an `AfterScenario` hook of such a scenario fails the test as usual. Covering it would mean moving the end of the scenario into the wrapper; that is not done, since the tag exists mainly to test plugins and none of the Ohirok plugins fails a scenario from an `AfterScenario` hook. If you need it, please [open an issue](https://github.com/olesme/Ohirok.Reqnroll/issues) with your case.
 - **Do not combine** a scenario tag with step hashtags in the same scenario. A step's `#xfail` turns that step's failure
   into a pass before the scenario tag sees it, so the two describe the same failure twice and the scenario tag then
   reports an unexpected pass.
@@ -201,7 +201,7 @@ All options are optional; defaults are shown.
 | `bindingInvokerOrder` | `2000` | Position of the invoker in the binding-invoker chain. |
 | `generationInterceptorOrder` | `-1000000` | Position of the scenario-tag wrapper among generation interceptors; lower wraps outside. |
 
-The order value only matters when several plugins wrap the same step; see the [SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md).
+The order value only matters when several plugins wrap the same step; see the [SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md).
 
 ## Finding the marked steps
 
@@ -238,9 +238,9 @@ XFailOptions.ExceptionFactory = new MyExceptionFactory();
 | An expected failure did not happen | failed | failed (`XFailUnexpectedPassException`) | failed, with an `XFailPassed` issue |
 | A failure that does not match | failed | failed (`XFailWrongException`) | failed |
 
-*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
+*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
 
 ## See also
 
-- [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md): the generator/runtime chaining model.
-- [StepHashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md): how step hashtags are extracted and read.
+- [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md): the generator/runtime chaining model.
+- [StepHashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md): how step hashtags are extracted and read.

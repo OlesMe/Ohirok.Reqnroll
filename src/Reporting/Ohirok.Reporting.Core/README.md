@@ -33,11 +33,11 @@ The report is configured in the `reporting` section of `reqnroll.json`. Every ke
 
 A file path is resolved against the working directory of the process that renders the report; a value that matches neither a built-in name nor an existing file is ignored. A `template` replacement uses the tokens `{{ohirok:title}}`, `{{ohirok:generatedDate}}`, `{{ohirok:defaultTheme}}`, `{{ohirok:css}}`, `{{ohirok:themeCss}}`, `{{ohirok:js}}` and `{{ohirok:json}}`.
 
-The full description, including filters and history settings, is in the [reporting README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md#report-configuration).
+The full description, including filters and history settings, is in the [reporting README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md#report-configuration).
 
 ## Related docs
 
-- [Ohirok.Reporting](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md)
-- [Ohirok.Reporting.ReqnrollPlugin](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.ReqnrollPlugin/README.md)
-- [Ohirok.Reporting.History.Core](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Core/README.md)
-- [Base report assets changelog](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Core/Rendering/Assets/CHANGELOG.md)
+- [Ohirok.Reporting](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md)
+- [Ohirok.Reporting.ReqnrollPlugin](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.ReqnrollPlugin/README.md)
+- [Ohirok.Reporting.History.Core](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Core/README.md)
+- [Base report assets changelog](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Core/Rendering/Assets/CHANGELOG.md)

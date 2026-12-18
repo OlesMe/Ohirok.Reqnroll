@@ -1,8 +1,8 @@
 # Ohirok.Variants.ReqnrollPlugin
 
-Runs a scenario once per variant. Tag it `@Browser:Chrome @Browser:Firefox` and you get two tests, one per browser, on NUnit, MSTest, xUnit v3 and TUnit, with Cucumber messages that match the tests one to one, so every report (Reqnroll's HTML report, the [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md), any formatter) shows each variant as its own test.
+Runs a scenario once per variant. Tag it `@Browser:Chrome @Browser:Firefox` and you get two tests, one per browser, on NUnit, MSTest, xUnit v3 and TUnit, with Cucumber messages that match the tests one to one, so every report (Reqnroll's HTML report, the [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md), any formatter) shows each variant as its own test.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md); built on the [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md), so it works together with the other plugins built on it.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md); built on the [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md), so it works together with the other plugins built on it.
 
 ## Installation
 
@@ -106,7 +106,7 @@ The plugin rewrites the parsed feature before anything is generated: a tagged sc
 
 This uses the SDK's document hook (`GenerationInterceptor.TransformDocument`), so it combines with other plugins built on the SDK, and with Reqnroll.ExternalData: a `@DataSource` scenario's rows are multiplied by the variants too (covered by `tests/CompatibilityTests/ExternalDataVariantsNUnitTests`).
 
-**Putting the value in the title.** `<Browser>` in a scenario's name is replaced like in any Scenario Outline, so `Scenario: Search works in <Browser>` reports as *Search works in Chrome*, *Search works in Firefox*. The [report showcase](https://github.com/olesme/ohirok.reqnroll/blob/main/examples/ReportShowcase/README.md) has a cross-browser feature that shows how variants look in the reports.
+**Putting the value in the title.** `<Browser>` in a scenario's name is replaced like in any Scenario Outline, so `Scenario: Search works in <Browser>` reports as *Search works in Chrome*, *Search works in Firefox*. The [report showcase](https://github.com/olesme/Ohirok.Reqnroll/blob/main/examples/ReportShowcase/README.md) has a cross-browser feature that shows how variants look in the reports.
 
 ## Configuration
 
@@ -134,11 +134,11 @@ This uses the SDK's document hook (`GenerationInterceptor.TransformDocument`), s
 | `scenarioContext.TryGetValue("Browser", out var browser)` | `scenarioContext.ScenarioInfo.Arguments["Browser"]`, or `<Browser>` in the steps |
 | variant tags on the feature or on scenarios, not both | feature, rule and scenario; the most specific level wins |
 | NUnit and xUnit | NUnit, MSTest, xUnit v3, TUnit |
-| `isRetryActive` (its own NUnit retry) | use a retry plugin, e.g. [Ohirok.Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md) |
+| `isRetryActive` (its own NUnit retry) | use a retry plugin, e.g. [Ohirok.Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md) |
 
 Remove VariantsPlugin when you add this package: both take over the generation of the same features, so only one of them can be installed.
 
 ## See also
 
-- [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md): `TransformDocument` and the other generator hooks.
-- [Plugins not built on the SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md#plugins-not-built-on-this-sdk): what was checked and how conflicts are resolved.
+- [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md): `TransformDocument` and the other generator hooks.
+- [Plugins not built on the SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md#plugins-not-built-on-this-sdk): what was checked and how conflicts are resolved.

@@ -4,7 +4,7 @@ Decides what happens when a cleanup hook fails: by default every `[AfterScenario
 `[AfterTestRun]` hook still runs after a failing one, and the test fails with all their errors. Settings, a decision
 hook and attributes on your hooks can stop the remaining hooks instead, or report a failure without failing the test.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md); built on the [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md) as a binding-invoker chain link, so it works together with the other plugins built on it.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md); built on the [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md) as a binding-invoker chain link, so it works together with the other plugins built on it.
 
 ## Installation
 
@@ -27,7 +27,7 @@ files on disk, and the next scenarios pay for it. Before installing this plugin,
 better, since they keep Reqnroll's behaviour:
 
 - **Cleanup that does not depend on hooks.**
-  [PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md) records each
+  [PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md) records each
   cleanup as it is created, performs them at the end of the scenario one by one, and performs the leftovers of a failed,
   crashed or interrupted run at the start of the next one.
 - **Disposable objects in the scenario container.** An `IDisposable` that Reqnroll's container created for a scenario
@@ -70,7 +70,7 @@ and each of them must run.
 | --- | --- | --- |
 | `afterFailure` | `continue` | `continue`: the hooks after a failing one still run. `stop`: they do not, as in Reqnroll, except those marked `[RunDespiteFailures]`. |
 | `result` | `fail` | `fail`: the failures fail the test, as in Reqnroll. `report`: they do not; they are written to the output and reported as issues (see [In reports](#in-reports)). |
-| `bindingInvokerOrder` | `4000` | Position in the binding-invoker chain; the highest order is closest to the hook, so this link sees the hook's own exception first (see the [SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md)). |
+| `bindingInvokerOrder` | `4000` | Position in the binding-invoker chain; the highest order is closest to the hook, so this link sees the hook's own exception first (see the [SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md)). |
 
 `[AfterFeature]` and `[AfterTestRun]` hooks run after the tests, so their failure never turns a passed test red: the
 test runner reports it as a teardown error, with or without this plugin. For them `report` only means that nothing is
@@ -119,7 +119,7 @@ A hook that is not run writes `-> skipped: an earlier [AfterScenario] hook faile
 
 ## In reports
 
-| Outcome | Test runner | Cucumber messages, Reqnroll's HTML report, other formatters | [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md) |
+| Outcome | Test runner | Cucumber messages, Reqnroll's HTML report, other formatters | [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md) |
 | --- | --- | --- | --- |
 | Hooks failed, `result: fail` (default) | failed, with the `AggregateException` | failed; the failure is on the last hook and names every failed hook; the earlier failed hooks are passed steps with their error in their output | failed; each failed hook as a `HookFailed` issue |
 | Hooks failed, `result: report` | passed | passed; the errors only in the hooks' output | *passed with warnings* (`HookFailed`) |
@@ -141,7 +141,7 @@ attempt. Nothing of Reqnroll is replaced.
 
 ## See also
 
-- [PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md): cleanup that
+- [PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md): cleanup that
   survives failed, crashed and interrupted runs.
-- [Reporting](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md): hooks inside and outside
+- [Reporting](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md): hooks inside and outside
   scenarios, and the issues of every Ohirok plugin.

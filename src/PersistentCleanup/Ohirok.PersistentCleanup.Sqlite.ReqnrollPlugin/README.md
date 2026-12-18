@@ -1,6 +1,6 @@
 # Ohirok.PersistentCleanup.Sqlite.ReqnrollPlugin
 
-SQLite storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
+SQLite storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
 
 ## Installation
 
@@ -25,7 +25,7 @@ In `reqnroll.json`:
 | --- | ---: | --- |
 | `dbPath` | `"cleanup.db"` | Path of the SQLite file. A relative path is resolved against the **current working directory of the test process**, which is usually, but not always, the output directory (it depends on the runner and IDE). Use an absolute path when it matters. |
 
-The file and its directory are created automatically (`autoCreateDb: true`). All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
+The file and its directory are created automatically (`autoCreateDb: true`). All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
 
 ## Notes
 

@@ -1,19 +1,19 @@
 # Ohirok.PersistentCleanup.Core
 
-The core of [Ohirok.PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md): cleanup that survives failed, crashed and interrupted Reqnroll runs.
+The core of [Ohirok.PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md): cleanup that survives failed, crashed and interrupted Reqnroll runs.
 
 This package contains the engine, not a ready-to-use plugin: the `[Cleanup]` attribute, `ICleanupService` (register, perform, delete, statistics), the record model, the configuration base and the `ICleanupStorage` contract. It knows nothing about any particular database. **On its own it does not persist anything**, so you normally do not install it directly, it arrives as a dependency of a storage adapter.
 
-For how cleanup works, when it runs, scopes and parallel execution, read the [main README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md).
+For how cleanup works, when it runs, scopes and parallel execution, read the [main README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md).
 
-The settings every adapter shares (`CleanupConfigBase`), including `processingTimeoutMinutes`, `scope` and the `OHIROK_CLEANUP_SCOPE` environment variable that overrides it, are listed in its [configuration section](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
+The settings every adapter shares (`CleanupConfigBase`), including `processingTimeoutMinutes`, `scope` and the `OHIROK_CLEANUP_SCOPE` environment variable that overrides it, are listed in its [configuration section](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
 
 ## Which package do you need?
 
 | You want | Install |
 | --- | --- |
 | SQLite, PostgreSQL, SQL Server, MySQL, MongoDB, Cosmos DB or Redis | The matching `Ohirok.PersistentCleanup.<Storage>.ReqnrollPlugin` adapter |
-| Any other store, without writing a plugin | [`Ohirok.PersistentCleanup.CustomStorage.ReqnrollPlugin`](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/Ohirok.PersistentCleanup.CustomStorage.ReqnrollPlugin/README.md): implement `ICleanupStorage` and attach it in a `[BeforeTestRun]` hook |
+| Any other store, without writing a plugin | [`Ohirok.PersistentCleanup.CustomStorage.ReqnrollPlugin`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/Ohirok.PersistentCleanup.CustomStorage.ReqnrollPlugin/README.md): implement `ICleanupStorage` and attach it in a `[BeforeTestRun]` hook |
 | An existing adapter, but it does not behave the way you need | Open an issue with what you need. You can also fork it: the adapters are small and deliberately simple |
 | A new storage adapter as a proper plugin (this package) | Reference `Ohirok.PersistentCleanup.Core` and follow the section below |
 

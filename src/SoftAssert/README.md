@@ -4,7 +4,7 @@ Soft-assert support for Reqnroll steps: capture a step failure without aborting 
 
 This package is built on top of [Catchy](https://www.nuget.org/packages/Catchy.ReqnrollPlugin)'s soft-assertion engine. The implementation is centered around the custom hook lifecycle and soft-assert flush behavior.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## Installation
 
@@ -107,7 +107,7 @@ Two settings decide how SoftAssert is placed relative to Retry. The defaults are
 | Soft failures (default) | failed | failed, on the added step *the soft assertion failures are reported* | failed, with a `SoftAssertUnflushed` issue |
 | Soft failures with a `FlushAction` that only reports | passed | passed; the failures in the output | *passed with warnings* (`SoftAssertUnflushed`) |
 
-*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
+*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
 
 ## See also
 

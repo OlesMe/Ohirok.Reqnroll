@@ -1,6 +1,6 @@
 # Ohirok.PersistentCleanup.CustomStorage.ReqnrollPlugin
 
-Use your own backing store for [Ohirok.PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md) without writing a whole plugin.
+Use your own backing store for [Ohirok.PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md) without writing a whole plugin.
 
 ## What this package does, and what it does not
 
@@ -83,4 +83,4 @@ Reqnroll injects `ICleanupService` into a static `[BeforeTestRun]` method as a p
 
 `UseStorage` throws if a storage is already set; pass `ignoreIfExists: true` to keep the existing one silently.
 
-Everything else (how cleanups are registered, when they run, scopes for parallel runs, configuration) is described in the [core README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md).
+Everything else (how cleanups are registered, when they run, scopes for parallel runs, configuration) is described in the [core README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md).

@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net48</TargetFrameworks>
-    <Description>Reqnroll plugin that runs marked steps of a scenario concurrently and reports their failures together, each on its own step. Experimental.</Description>
-    <PackageTags>reqnroll bdd gherkin cucumber test-automation parallel async steps</PackageTags>
+    <Description>Reqnroll plugin for control over what runs at once: marked steps of a scenario run concurrently and their failures are reported together, and scenarios are limited to one at a time, a few at a time, groups, or alone. Experimental.</Description>
+    <PackageTags>reqnroll bdd gherkin cucumber test-automation parallel async steps scenarios sequential</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 

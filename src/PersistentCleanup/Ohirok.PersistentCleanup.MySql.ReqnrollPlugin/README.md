@@ -1,6 +1,6 @@
 # Ohirok.PersistentCleanup.MySql.ReqnrollPlugin
 
-MySQL storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
+MySQL storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
 
 ## Installation
 
@@ -25,7 +25,7 @@ In `reqnroll.json`:
 | --- | ---: | --- |
 | `connectionString` | `""` | MySQL connection string. The database must exist; the table is created automatically (`autoCreateDb: true`). |
 
-All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
+All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
 
 ## Notes
 

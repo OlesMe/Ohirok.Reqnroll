@@ -67,7 +67,7 @@ Combine is stateless: it renders the files you give it and never reads or writes
 across builds comes from the `Ohirok.Reporting.History.*` packages, where `reportingHistory.pipelineRunId` (for example
 `"${GITHUB_RUN_ID}"`) makes a base run and its rerun one history row instead of two. The two are complementary:
 `pipelineRunId` keeps stored history to one entry per build, Combine produces one HTML report over several `.ndjson`
-files. See the [reporting README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md#reruns-of-failed-scenarios).
+files. See the [reporting README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md#reruns-of-failed-scenarios).
 
-[`examples/ReportShowcase/showcase.ps1`](https://github.com/olesme/ohirok.reqnroll/blob/main/examples/ReportShowcase/showcase.ps1)
+[`examples/ReportShowcase/showcase.ps1`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/examples/ReportShowcase/showcase.ps1)
 does both over five simulated builds of two test projects, with a rerun of the failed scenarios in build 4.

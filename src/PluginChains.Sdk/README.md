@@ -4,7 +4,7 @@ An SDK for building Reqnroll plugins that cooperate instead of replacing each ot
 
 Reqnroll lets a plugin take over a runtime or generator extension point, but not share it. This SDK adds the missing composition layer: chained generator interceptors and runtime wrappers with a defined order, attribute-driven custom hooks, shared configuration, and report signals. It does not depend on any particular plugin.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md): this SDK and a set of Reqnroll plugins built on it (StepHashtags, XFail, Retry, SoftAssert, Parallel, Variants, AutoTags, Ignore, PersistentCleanup, Reporting). Those plugins are complete tools you can use on their own, and their source is a working reference for writing plugins of your own; the examples below point to them.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md): this SDK and a set of Reqnroll plugins built on it (StepHashtags, XFail, Retry, SoftAssert, Parallel, Variants, AutoTags, Ignore, PersistentCleanup, Reporting). Those plugins are complete tools you can use on their own, and their source is a working reference for writing plugins of your own; the examples below point to them.
 
 Use the SDK when you need to:
 
@@ -52,7 +52,7 @@ Interceptors add code to the generated test methods. There are two levels.
 
 Generated code can use the `testRunner` field of the test class. Add code with `ctx.Add("...")`.
 
-**`TransformDocument(document)`** runs before any of them: it returns the feature to generate from, the given one or a changed copy (for example a scenario turned into a Scenario Outline with extra Examples). The interceptors run it in ascending `Order`, each receiving the previous result. The test code and the Cucumber messages (Gherkin document, pickles) are both built from the result, so tests and reports always agree; the `.feature` file is not changed. [Variants](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Variants/README.md) and [AutoTags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/AutoTags/README.md) (tags added to scenarios, which then reach runner categories and tag-scoped hooks too) are built on it, and so is [Ignore](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Ignore/README.md), which also changes the generated ignore attribute in `AfterScenarioMethod`.
+**`TransformDocument(document)`** runs before any of them: it returns the feature to generate from, the given one or a changed copy (for example a scenario turned into a Scenario Outline with extra Examples). The interceptors run it in ascending `Order`, each receiving the previous result. The test code and the Cucumber messages (Gherkin document, pickles) are both built from the result, so tests and reports always agree; the `.feature` file is not changed. [Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md) and [AutoTags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/AutoTags/README.md) (tags added to scenarios, which then reach runner categories and tag-scoped hooks too) are built on it, and so is [Ignore](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Ignore/README.md), which also changes the generated ignore attribute in `AfterScenarioMethod`.
 
 **`FluentInterceptor`** (`Ohirok.GenerationInterceptor.Fluent`) is built on top of it and gives you the steps of a block together with their hashtags. Override `OnScenario`, `OnFeatureBackground`, `OnRuleBackground` or `OnTestClass`:
 
@@ -109,7 +109,7 @@ The literals are produced by the C# compiler's own code generator, so any text, 
 
 ## Step hashtags
 
-The generator reads **step hashtags**: metadata written as ordinary Gherkin comments above a step. They are handed to your interceptors, so a plugin gets them without depending on any other plugin. Several Ohirok plugins (XFail, SoftAssert, Retry) are driven by them. For the user-facing description see the [StepHashtags README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md).
+The generator reads **step hashtags**: metadata written as ordinary Gherkin comments above a step. They are handed to your interceptors, so a plugin gets them without depending on any other plugin. Several Ohirok plugins (XFail, SoftAssert, Retry) are driven by them. For the user-facing description see the [StepHashtags README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md).
 
 `````gherkin
 Scenario: External API call
@@ -129,7 +129,7 @@ Scenario: External API call
   gives steps hashtags of its own: `GetStepHashtags(step)` is asked for every step, and what it returns is part of that
   step's hashtags for every interceptor and plugin, before the written ones (so for a setting read as its last value the
   written one wins). The feature file and the Cucumber messages do not change, so reports show only the written hashtags.
-  [AutoTags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/AutoTags/README.md) uses it.
+  [AutoTags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/AutoTags/README.md) uses it.
 
 ### Reading them in an interceptor
 
@@ -244,7 +244,7 @@ engine uses them, so there is no level below for the engine:
   caveat as `IRuntimeBindingSourceProcessor` above.
 
 To observe rather than change, prefer Reqnroll's execution events: they need no link, and every plugin gets them.
-[OpenTelemetry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/OpenTelemetry/README.md) records its spans
+[OpenTelemetry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/OpenTelemetry/README.md) records its spans
 from them and uses a binding-invoker link only to make a span current while a step runs.
 
 For reference, the defaults of the Ohirok plugins (configurable in the plugin's section unless noted):
@@ -300,7 +300,7 @@ invoked.
 
 Plugins from different authors are released at different times, so a project can have one plugin built on an older SDK next to others built on a newer one. A plugin package's SDK dependency is a minimum (`>= 0.0.1`, not exactly `0.0.1`), and NuGet picks for the project the lowest version that satisfies all of them: the version the newest plugin needs. That is the one SDK every plugin of the project runs with, the older ones included.
 
-Reqnroll's generator needs the same, but it loads each generator plugin with the dependencies found next to it, and every SDK-based generator plugin carries its own copy of the SDK; the plugins must share one copy (the interceptor registry lives in it), so the generator uses the first one it loads. If that were an older plugin's copy, the newer plugins' features that the older SDK lacks would silently not run (for example [Variants](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Variants/README.md), which needs `TransformDocument`). So the SDK package adds its own assembly, the version NuGet picked, as the first generator plugin (a no-op one) through its `buildTransitive` targets, which apply whether the SDK is referenced directly or arrives through a plugin. The older plugin then runs on the newer SDK, which keeps what it uses.
+Reqnroll's generator needs the same, but it loads each generator plugin with the dependencies found next to it, and every SDK-based generator plugin carries its own copy of the SDK; the plugins must share one copy (the interceptor registry lives in it), so the generator uses the first one it loads. If that were an older plugin's copy, the newer plugins' features that the older SDK lacks would silently not run (for example [Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md), which needs `TransformDocument`). So the SDK package adds its own assembly, the version NuGet picked, as the first generator plugin (a no-op one) through its `buildTransitive` targets, which apply whether the SDK is referenced directly or arrives through a plugin. The older plugin then runs on the newer SDK, which keeps what it uses.
 
 ### Known problems
 
@@ -371,8 +371,8 @@ Checked on 2026-11-28 against the Ohirok plugins (Retry, XFail, SoftAssert, Step
 
 | Plugin (version, downloads) | What it replaces | With the Ohirok plugins | What to do |
 | --- | --- | --- | --- |
-| ReportPortal.Reqnroll 1.6.0, 1.2M | `IAsyncBindingInvoker` → `SafeBindingInvoker` (global container), only when enabled | Works: the Ohirok chain wraps `SafeBindingInvoker` (run, [compatibility test](https://github.com/olesme/ohirok.reqnroll/tree/main/tests/CompatibilityTests/ReportPortalNUnitTests)). Before SDK 0.0.1 the Ohirok runtime links were silently dropped | Nothing. See [Reporting tools](#reporting-tools-not-built-on-cucumber-messages) for what the agent shows |
-| VariantsPlugin 2.0.5, 198k | `IFeatureGeneratorProvider "default"` and `IUnitTestGeneratorProvider`, always | **Conflict**: one feature generator excludes the other; in our run the Ohirok one won and `@Operator:Alpha @Operator:Beta` produced one test instead of two (run). Without Ohirok it also writes wrong Cucumber messages when a variant scenario is not the last one: each variant takes the next scenario's pickle (run) | Replace it with [Ohirok.Variants](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Variants/README.md): same tag syntax, correct messages, every runner |
+| ReportPortal.Reqnroll 1.6.0, 1.2M | `IAsyncBindingInvoker` → `SafeBindingInvoker` (global container), only when enabled | Works: the Ohirok chain wraps `SafeBindingInvoker` (run, [compatibility test](https://github.com/olesme/Ohirok.Reqnroll/tree/main/tests/CompatibilityTests/ReportPortalNUnitTests)). Before SDK 0.0.1 the Ohirok runtime links were silently dropped | Nothing. See [Reporting tools](#reporting-tools-not-built-on-cucumber-messages) for what the agent shows |
+| VariantsPlugin 2.0.5, 198k | `IFeatureGeneratorProvider "default"` and `IUnitTestGeneratorProvider`, always | **Conflict**: one feature generator excludes the other; in our run the Ohirok one won and `@Operator:Alpha @Operator:Beta` produced one test instead of two (run). Without Ohirok it also writes wrong Cucumber messages when a variant scenario is not the last one: each variant takes the next scenario's pickle (run) | Replace it with [Ohirok.Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md): same tag syntax, correct messages, every runner |
 | NUnitRetry.ReqnrollPlugin 2.1.0, 703k | `IUnitTestGeneratorProvider` (subclass of the NUnit provider) | Works: its `[NRetry]` and the Ohirok generated code are both in the test (run) | Use one retry plugin per scenario: its `@Retry(N)` and Ohirok's `@retry:N` are separate |
 | xRetry.Reqnroll 1.1.0, 603k; xRetry.v3.Reqnroll 1.0.0, 12k | `IUnitTestGeneratorProvider` | Same mechanism as NUnitRetry, so it combines (not run) | As NUnitRetry |
 | Reqnroll.ExternalData 3.3.4, 443k | `ITestGenerator` (subclass of `TestGenerator`) | Works: rows from the CSV and the Ohirok code are both generated (run) | Nothing |
@@ -602,7 +602,7 @@ public class TrackerLinkHooks(ScenarioContext scenario, IReqnrollOutputHelper ou
 }
 `````
 
-The complete version, with backlog items and a "report a bug" link that appears only when the scenario failed, is [`examples/ReportShowcase/Showcase.Steps/EvidenceSteps.cs`](https://github.com/olesme/ohirok.reqnroll/blob/main/examples/ReportShowcase/Showcase.Steps/EvidenceSteps.cs).
+The complete version, with backlog items and a "report a bug" link that appears only when the scenario failed, is [`examples/ReportShowcase/Showcase.Steps/EvidenceSteps.cs`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/examples/ReportShowcase/Showcase.Steps/EvidenceSteps.cs).
 
 ### Writing between steps
 
@@ -627,11 +627,11 @@ A binding-invoker chain link that tracks hooks (retries, timeouts) can let the h
 
 ## See also
 
-- [StepHashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md): runtime access to step hashtags.
-- [Ignore](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Ignore/README.md): ignoring scenarios and steps with a reason.
-- [Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md): retry engine and its lifecycle hooks.
-- [SoftAssert](https://github.com/olesme/ohirok.reqnroll/blob/main/src/SoftAssert/README.md): soft-assertion capture and flush.
-- [XFail](https://github.com/olesme/ohirok.reqnroll/blob/main/src/XFail/README.md): expected and allowed failures, built on the chain and custom-binding layers.
-- [Variants](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Variants/README.md): one test per variant, built on `TransformDocument`.
-- [PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md): `CustomBindingAttribute` usage in cleanup registration.
-- [Reporting](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md): the report layer that consumes the reporting signals.
+- [StepHashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md): runtime access to step hashtags.
+- [Ignore](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Ignore/README.md): ignoring scenarios and steps with a reason.
+- [Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md): retry engine and its lifecycle hooks.
+- [SoftAssert](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/SoftAssert/README.md): soft-assertion capture and flush.
+- [XFail](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/XFail/README.md): expected and allowed failures, built on the chain and custom-binding layers.
+- [Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md): one test per variant, built on `TransformDocument`.
+- [PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md): `CustomBindingAttribute` usage in cleanup registration.
+- [Reporting](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md): the report layer that consumes the reporting signals.

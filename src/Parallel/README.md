@@ -1,7 +1,7 @@
 # Ohirok.Parallel.ReqnrollPlugin
 
-Runs marked steps of a Reqnroll scenario concurrently and reports their failures together. It also limits how many
-scenarios run at once: [one at a time, a few at a time, in groups, or alone](#scenario-parallelism).
+Control over what runs at once in Reqnroll, on two levels. Within a scenario, marked steps run concurrently and their
+failures are reported together. Between scenarios, [one at a time, a few at a time, in groups, or alone](#scenario-parallelism).
 
 ```shell
 dotnet add package Ohirok.Parallel.ReqnrollPlugin

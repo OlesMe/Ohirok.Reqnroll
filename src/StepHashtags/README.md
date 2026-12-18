@@ -2,9 +2,9 @@
 
 Adds step-level metadata to individual Gherkin steps, written as ordinary comments, and exposes it at runtime: to step definitions, hooks, scoped bindings and the report.
 
-The syntax itself is parsed by the [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md), and the other Ohirok plugins (`#retry`, `#xfail`, `#softassert`, …) read the same hashtags at generation time without requiring this package. This package is the optional runtime layer on top, and it is just as useful on its own, for your own hooks and step definitions, or as a base for your own plugins.
+The syntax itself is parsed by the [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md), and the other Ohirok plugins (`#retry`, `#xfail`, `#softassert`, …) read the same hashtags at generation time without requiring this package. This package is the optional runtime layer on top, and it is just as useful on its own, for your own hooks and step definitions, or as a base for your own plugins.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md): a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md): a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## Installation
 
@@ -152,16 +152,16 @@ All options are optional; defaults are shown.
 | --- | ---: | --- |
 | `stepHashtags.enabled` | `true` | Enables hashtag extraction and runtime handling. |
 | `stepHashtags.output` | `StdOut` | `StdOut`: when a step starts, its hashtags are written to the step output as one line (`#retry:3 #note`). `None`: nothing is written. |
-| `stepHashtags.generationInterceptorOrder` | `-1000000000` | Order of the generator interceptor that publishes a step's hashtags before the step's generated code runs. Kept the outermost by default so that every other plugin's injected code sees them (see the [SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md)). |
+| `stepHashtags.generationInterceptorOrder` | `-1000000000` | Order of the generator interceptor that publishes a step's hashtags before the step's generated code runs. Kept the outermost by default so that every other plugin's injected code sees them (see the [SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md)). |
 
 The Ohirok report shows every step's hashtags regardless of `output`: it reads them from the feature file itself.
 
 ## Common use cases
 
 - `#timeout:5000`: any metadata your own hooks and steps read (here, a step-specific timeout);
-- `#retry:3`: retry a single step (see [Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md));
-- `#xfail:TimeoutException`: expected failure of a step (see [XFail](https://github.com/olesme/ohirok.reqnroll/blob/main/src/XFail/README.md));
-- `#ignore`, `#ignore:bug`: skip one step, with a reason (see [Ignore](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Ignore/README.md));
+- `#retry:3`: retry a single step (see [Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md));
+- `#xfail:TimeoutException`: expected failure of a step (see [XFail](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/XFail/README.md));
+- `#ignore`, `#ignore:bug`: skip one step, with a reason (see [Ignore](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Ignore/README.md));
 - metadata relevant to one step only (issue links, notes for the report).
 
 ## When step-level hashtags are the lesser evil
@@ -200,6 +200,6 @@ If you still think step-level metadata has no place in BDD, while tags on a feat
 
 ## See also
 
-- [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md): where the hashtag syntax is parsed, and the generator/runtime chaining model.
-- [XFail](https://github.com/olesme/ohirok.reqnroll/blob/main/src/XFail/README.md): `#xfail` / `#afail` built on step hashtags.
-- [Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md): retry metadata built on the same extension point.
+- [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md): where the hashtag syntax is parsed, and the generator/runtime chaining model.
+- [XFail](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/XFail/README.md): `#xfail` / `#afail` built on step hashtags.
+- [Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md): retry metadata built on the same extension point.
