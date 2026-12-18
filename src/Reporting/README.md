@@ -2,7 +2,7 @@
 
 Reporting packages for Reqnroll: HTML report generation, attachments, history, and multi-run combining.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## How it works
 
@@ -35,7 +35,7 @@ The formatter writes the `.ndjson` file during the run and produces a sibling `.
 
 ### Without the HTML report
 
-When only [`Ohirok.Reporting.Combine`](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md)
+When only [`Ohirok.Reporting.Combine`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md)
 produces the report, `"html": false` keeps the `.ndjson` and `.images.json` and writes no `.html`:
 
 ```json
@@ -62,7 +62,7 @@ variable. `{buildNumber}`, `{revision}`, `{branch}` and `{tag}` come from the CI
 below: `${NAME}`.
 
 This also keeps the first run when a runner re-runs failed tests in a new process (VSTest's rerun, a pipeline retry):
-each round writes its own file, and [`Ohirok.Reporting.Combine`](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md)
+each round writes its own file, and [`Ohirok.Reporting.Combine`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md)
 merges a base run and its reruns into one report with every attempt.
 
 ## Report configuration
@@ -109,7 +109,7 @@ Built-in `css` themes, embedded from `src/Reporting/Ohirok.Reporting.Core/Render
 
 A stylesheet can use a font that ships with the report through `url("ohirok-asset:Fonts/<file>")`: the asset is inlined as a `data:` URI, so the report stays one file and works offline. Bundled now, each under the SIL Open Font License 1.1 with its license text next to it in `Rendering/Assets/Fonts/`: Geist and Geist Mono (`ultraviolet`, about +150 KB to a report rendered in it) and Barlow (`midnight-blue`, about +90 KB).
 
-`css` is the sync-safe way to restyle the report: it never copies the base files, so it keeps working as the built-in report changes. `template` and `js` are full forks with no automatic sync; track [the assets changelog](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Core/Rendering/Assets/CHANGELOG.md) if you maintain one. The [report showcase](https://github.com/olesme/ohirok.reqnroll/blob/main/examples/ReportShowcase/README.md) renders the same runs in every built-in theme and in a theme of its own loaded by path.
+`css` is the sync-safe way to restyle the report: it never copies the base files, so it keeps working as the built-in report changes. `template` and `js` are full forks with no automatic sync; track [the assets changelog](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Core/Rendering/Assets/CHANGELOG.md) if you maintain one. The [report showcase](https://github.com/olesme/Ohirok.Reqnroll/blob/main/examples/ReportShowcase/README.md) renders the same runs in every built-in theme and in a theme of its own loaded by path.
 
 ### Template tokens
 
@@ -177,7 +177,7 @@ for the others):
     path: "**/report/living-doc.html"
 ```
 
-Several test projects become one document with [`Ohirok.Reporting.Combine`](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md)
+Several test projects become one document with [`Ohirok.Reporting.Combine`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md)
 (one top-level node per project), and a history plugin adds how each scenario behaved over the last runs. The document
 is built from a run: features excluded from it (by a test filter, say) are not in it.
 
@@ -275,7 +275,7 @@ passed (a broken cleanup is a red test in NUnit, MSTest, xUnit and TUnit too); t
 Steps a plugin adds to the generated test - for example Catchy's end-of-scenario soft-assertion flush (installed with SoftAssert), shown with the `*`
 keyword - count like any other step. A scenario that passed only after a retry, with a skipped step, or with a
 plugin-reported issue is shown as *passed with warnings*. To have failing cleanup hooks reported instead of failing the
-test, use [HookFailure](https://github.com/olesme/ohirok.reqnroll/blob/main/src/HookFailure/README.md) with
+test, use [HookFailure](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/HookFailure/README.md) with
 `"result": "report"`. How each plugin's outcomes look here and in other reporters:
 [Plugin outcomes in other reporters](#plugin-outcomes-in-other-reporters).
 
@@ -310,17 +310,17 @@ show such a scenario as plainly passed, with the plugin's notes, at best, as tex
 
 | Plugin, outcome | Test runner | Cucumber messages, Reqnroll's HTML report, other formatters | Ohirok report |
 | --- | --- | --- | --- |
-| [Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md): the scenario passed after a retry | passed | every attempt, the earlier ones as retried, the last one passed | *passed with warnings* (`RetrySucceeded`), every attempt shown |
+| [Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md): the scenario passed after a retry | passed | every attempt, the earlier ones as retried, the last one passed | *passed with warnings* (`RetrySucceeded`), every attempt shown |
 | Retry: a step or block passed after a retry | passed | the step passed; the failed attempts in its output | *passed with warnings* (`RetrySucceeded`) |
 | Retry: the time budget ran out | failed | failed | failed, with a `RetryTimedOut` issue |
-| [XFail](https://github.com/olesme/ohirok.reqnroll/blob/main/src/XFail/README.md): a failure that was expected or allowed | passed | the step passed; the caught exception in its output | *passed with warnings* (`ExpectedFailure`) |
+| [XFail](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/XFail/README.md): a failure that was expected or allowed | passed | the step passed; the caught exception in its output | *passed with warnings* (`ExpectedFailure`) |
 | XFail: an expected failure did not happen | failed | failed (`XFailUnexpectedPassException`) | failed, with an `XFailPassed` issue |
-| [SoftAssert](https://github.com/olesme/ohirok.reqnroll/blob/main/src/SoftAssert/README.md): soft failures (default) | failed | failed, on the added step *the soft assertion failures are reported* | failed, with a `SoftAssertUnflushed` issue |
+| [SoftAssert](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/SoftAssert/README.md): soft failures (default) | failed | failed, on the added step *the soft assertion failures are reported* | failed, with a `SoftAssertUnflushed` issue |
 | SoftAssert: soft failures with a `FlushAction` that only reports | passed | passed; the failures in the output | *passed with warnings* (`SoftAssertUnflushed`) |
-| [Parallel](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Parallel/README.md): a parallel step failed | failed | the step passed; the failure on the added step *the parallel steps are completed* (a script gives the step its result) | failed, on the parallel step itself and on the added step |
-| [Ignore](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Ignore/README.md): a step skipped with `#ignore` | passed | the step passed, or skipped with `markSkippedInReport`; `-> skipped: <reason>` in its output | *passed with warnings* (`StepSkipped`) |
+| [Parallel](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Parallel/README.md): a parallel step failed | failed | the step passed; the failure on the added step *the parallel steps are completed* (a script gives the step its result) | failed, on the parallel step itself and on the added step |
+| [Ignore](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Ignore/README.md): a step skipped with `#ignore` | passed | the step passed, or skipped with `markSkippedInReport`; `-> skipped: <reason>` in its output | *passed with warnings* (`StepSkipped`) |
 | Ignore: a scenario ignored with an alias | ignored, with the reason | not run | *Not run*, with its tags |
-| [HookFailure](https://github.com/olesme/ohirok.reqnroll/blob/main/src/HookFailure/README.md): cleanup hooks failed (default) | failed, naming every failed hook | failed, on the last hook; the earlier failed hooks as passed steps with their error in the output | failed, with a `HookFailed` issue per failed hook |
+| [HookFailure](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/HookFailure/README.md): cleanup hooks failed (default) | failed, naming every failed hook | failed, on the last hook; the earlier failed hooks as passed steps with their error in the output | failed, with a `HookFailed` issue per failed hook |
 | HookFailure: cleanup hooks failed, `"result": "report"` | passed | passed; the errors in the hooks' output | *passed with warnings* (`HookFailed`) |
 
 ## History and health
@@ -381,7 +381,7 @@ To see a build and its reruns in **one report**, pass the base run's `.ndjson` a
 and labelled *rerun 1*, *rerun 2*, ..., shown next to the first attempts the same way retries are, so a scenario that
 passed only on a rerun reads as such (and counts as *passed with warnings*). Results of different test projects or builds are
 combined differently - each with its own `--name`, as separate top-level nodes. Both are described in the
-[Combine README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md).
+[Combine README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.Combine/README.md).
 
 The history model is intentionally pluggable: a storage adapter can be SQLite, file system, SQL Server, PostgreSQL, MySQL, MongoDB, Redis, Cosmos DB, or a custom implementation.
 
@@ -445,7 +445,7 @@ runs of the report, ignoring case. A scenario with several such tags is in each 
 
 The report has no built-in mapping from tags such as `@bug:1337` or `@pbi:4821` to tracker URLs. Such links are added by a small hook in your own project: it reads the scenario's tags and writes the links with `EmbedHtml`, which the report renders next to the scenario. Because the hook is yours, it can point at any tracker and add whatever you need, for example a "report a bug" link that only appears when the scenario failed.
 
-[`EvidenceSteps.cs`](https://github.com/olesme/ohirok.reqnroll/blob/main/examples/ReportShowcase/Showcase.Steps/EvidenceSteps.cs) in the report showcase is a complete example, and the embed API is described in the [PluginChains SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md#reporting-signals).
+[`EvidenceSteps.cs`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/examples/ReportShowcase/Showcase.Steps/EvidenceSteps.cs) in the report showcase is a complete example, and the embed API is described in the [PluginChains SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md#reporting-signals).
 
 ## Viewing reports in CI
 
@@ -468,11 +468,11 @@ window of its own, outside the CI page's chrome.
 
 ## Examples and demo
 
-[`examples/ReportShowcase/`](https://github.com/olesme/ohirok.reqnroll/blob/main/examples/ReportShowcase/README.md) is the
+[`examples/ReportShowcase/`](https://github.com/olesme/Ohirok.Reqnroll/blob/main/examples/ReportShowcase/README.md) is the
 place to evaluate the report: four test projects on four runners, run over several simulated builds, give every
 report you can get - each theme, a single-feature edge case, a 2000-test suite, history across builds, two projects
 and a base run with its rerun combined into one. One command (`showcase.ps1`) produces them all, and every change to
-`main` publishes them as the **[live showcase](https://olesme.github.io/ohirok.reqnroll/report-showcase/)**.
+`main` publishes them as the **[live showcase](https://olesme.github.io/Ohirok.Reqnroll/report-showcase/)**.
 
 ## Implementation references
 
@@ -488,9 +488,9 @@ The actual implementation is split across the package set:
 
 ## Related documentation
 
-- [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md): the reporting signals (`ReportIssue`, `Embed*`) that this report consumes
-- [StepHashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md): step-level metadata shown in the report
-- [XFail](https://github.com/olesme/ohirok.reqnroll/blob/main/src/XFail/README.md): expected-failure semantics
-- [Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md): retry-aware report states and scenarios
-- [SoftAssert](https://github.com/olesme/ohirok.reqnroll/blob/main/src/SoftAssert/README.md): soft failures fail the scenario on an added step; with a `FlushAction` that only reports, "passed with warnings"
-- [PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md): durable cleanup model that complements the history model
+- [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md): the reporting signals (`ReportIssue`, `Embed*`) that this report consumes
+- [StepHashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md): step-level metadata shown in the report
+- [XFail](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/XFail/README.md): expected-failure semantics
+- [Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md): retry-aware report states and scenarios
+- [SoftAssert](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/SoftAssert/README.md): soft failures fail the scenario on an added step; with a `FlushAction` that only reports, "passed with warnings"
+- [PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md): durable cleanup model that complements the history model

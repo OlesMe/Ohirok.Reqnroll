@@ -15,9 +15,9 @@ dotnet add package Ohirok.Reporting.History.CustomStorage.ReqnrollPlugin
 
 ## Related docs
 
-- [Ohirok.Reporting](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md)
-- [Ohirok.Reporting.ReqnrollPlugin](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.ReqnrollPlugin/README.md)
-- [Ohirok.Reporting.History.Sqlite.ReqnrollPlugin](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Sqlite.ReqnrollPlugin/README.md)
+- [Ohirok.Reporting](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md)
+- [Ohirok.Reporting.ReqnrollPlugin](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.ReqnrollPlugin/README.md)
+- [Ohirok.Reporting.History.Sqlite.ReqnrollPlugin](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/Ohirok.Reporting.History.Sqlite.ReqnrollPlugin/README.md)
 
 ## IReportHistoryStorage
 

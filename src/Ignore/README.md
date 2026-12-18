@@ -3,7 +3,7 @@
 Ignoring with a reason, for whole scenarios and for single steps. `@ignore` and a commented-out step say that
 something does not run, not why; here the reason goes where people look for it.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## Installation
 
@@ -11,7 +11,7 @@ Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/REA
 dotnet add package Ohirok.Ignore.ReqnrollPlugin
 ```
 
-No code and no MSBuild setup needed. It brings [StepHashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md),
+No code and no MSBuild setup needed. It brings [StepHashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md),
 which carries the step hashtags (`#ignore`) to the runtime.
 
 ## Configuration
@@ -42,7 +42,7 @@ skip nothing.
 | `ignore.tags` | `{}` | Scenario alias → reason. |
 | `ignore.hashtags` | `{}` | Step hashtag alias → reason. |
 | `ignore.markSkippedInReport` | `false` | Show a skipped step as *Skipped* in the report; otherwise it keeps the status the runner gave it. |
-| `ignore.bindingInvokerOrder` | `1000` | Position of the step-skipping invoker in the binding-invoker chain (see the [SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md)). |
+| `ignore.bindingInvokerOrder` | `1000` | Position of the step-skipping invoker in the binding-invoker chain (see the [SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md)). |
 | `ignore.generationInterceptorOrder` | `600` | Position among the plugins that rewrite the feature before generation (lower first). After AutoTags (`500`), so a tag AutoTags adds can be an alias. |
 
 ## Scenarios
@@ -154,9 +154,9 @@ The common alternative is to comment the step out. Comments in Gherkin exist to 
 | A step skipped with `#ignore` or an alias | passed | the step passed, or skipped with `markSkippedInReport`; `-> skipped: <reason>` in its output | *passed with warnings* (`StepSkipped`) |
 | A scenario ignored with an alias | ignored, with the reason | not run | *Not run*, with its tags |
 
-*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
+*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
 
 ## See also
 
-- [StepHashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md): step hashtags in your own hooks and step definitions.
-- [AutoTags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/AutoTags/README.md): tags and hashtags derived from steps, which can be aliases too.
+- [StepHashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md): step hashtags in your own hooks and step definitions.
+- [AutoTags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/AutoTags/README.md): tags and hashtags derived from steps, which can be aliases too.

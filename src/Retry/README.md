@@ -6,7 +6,7 @@ This package is a practical retry layer for flaky Reqnroll tests.
 
 It works with NUnit, xUnit (v2 and v3), MSTest, and TUnit. Because it doesn’t replace the Unit Test Provider, it is runner-agnostic and is expected to work with any other or custom provider, though those aren’t tested.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## Installation
 
@@ -321,7 +321,7 @@ All settings are optional; omitted ones use the defaults below. Settings are rea
 | A step or block passed after a retry | passed | every run of a step passed, also one that failed or that a failed block skipped; the failed attempts in the output | *passed with warnings* (`RetrySucceeded`): the retried steps marked, each failed attempt with its error and trace, a block's attempts with their steps |
 | The time budget ran out | failed | failed | failed, with a `RetryTimedOut` issue |
 
-*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
+*Passed with warnings* is a status of the [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md) and of tools built on the SDK's report signals; the test runner and other reporters know only Reqnroll's statuses. All plugins side by side: [Plugin outcomes in other reporters](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md#plugin-outcomes-in-other-reporters).
 
 ## See also
 

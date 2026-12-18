@@ -1,6 +1,6 @@
 # Ohirok.PersistentCleanup.MongoDb.ReqnrollPlugin
 
-MongoDB storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
+MongoDB storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
 
 ## Installation
 
@@ -29,7 +29,7 @@ In `reqnroll.json`:
 | `databaseName` | `"CleanupDb"` | Database name. |
 | `collectionName` | `"CleanupRecords"` | Collection name. Indexes are created automatically. |
 
-All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
+All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
 
 ## Notes
 

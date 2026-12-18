@@ -1,6 +1,6 @@
 # Ohirok.PersistentCleanup.PostgreSql.ReqnrollPlugin
 
-PostgreSQL storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
+PostgreSQL storage adapter for [Ohirok.PersistentCleanup](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md). The core README explains how cleanup works, when it runs and how to use scopes in parallel pipelines.
 
 ## Installation
 
@@ -25,7 +25,7 @@ In `reqnroll.json`:
 | --- | ---: | --- |
 | `connectionString` | `""` | Npgsql connection string. The database must exist; the table `cleanup_records` is created automatically (`autoCreateDb: true`). |
 
-All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
+All other settings (`autoPerformOnStart`, `scope`, `maxConcurrency`, retention, ...) are shared by all adapters and described in the [core README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PersistentCleanup/README.md#configuration).
 
 ## Notes
 

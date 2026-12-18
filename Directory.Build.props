@@ -11,8 +11,8 @@
     <Authors>Oles Menzer (Oleksandr Menzerov)</Authors>
     <Copyright>Copyright (c) 2026 Oles Menzer (Oleksandr Menzerov)</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/olesme/ohirok.reqnroll</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/olesme/ohirok.reqnroll</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/olesme/Ohirok.Reqnroll</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/olesme/Ohirok.Reqnroll</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <DebugType>portable</DebugType>

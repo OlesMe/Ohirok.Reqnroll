@@ -1,8 +1,8 @@
 # Ohirok.Repeat.ReqnrollPlugin
 
-Runs a scenario N times. Tag it `@repeat:10` and you get ten tests, on NUnit, MSTest, xUnit v3 and TUnit, with Cucumber messages that match the tests one to one, so every report (Reqnroll's HTML report, the [Ohirok report](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Reporting/README.md), any formatter) shows each run as its own test.
+Runs a scenario N times. Tag it `@repeat:10` and you get ten tests, on NUnit, MSTest, xUnit v3 and TUnit, with Cucumber messages that match the tests one to one, so every report (Reqnroll's HTML report, the [Ohirok report](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Reporting/README.md), any formatter) shows each run as its own test.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md); built on the [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md), so it works together with the other plugins built on it.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md); built on the [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md), so it works together with the other plugins built on it.
 
 ## Installation
 
@@ -22,7 +22,7 @@ Scenario: The cart survives a reload
   Then the basket still has two items
 ```
 
-This generates twenty tests named *The cart survives a reload (Repeat: 1 of 20)* to *(Repeat: 20 of 20)*. Every run is a test of its own: the result is the result of each, so one red run is a red test, and nothing is retried or hidden. A bare `@repeat` runs the scenario `repeat.defaultCount` times (2 unless configured). The number counts all runs, the first one included: `@repeat:1` is one test. Use it to find an unstable test or to average a timing. Use [Ohirok.Retry](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Retry/README.md) when a failure should be run again instead.
+This generates twenty tests named *The cart survives a reload (Repeat: 1 of 20)* to *(Repeat: 20 of 20)*. Every run is a test of its own: the result is the result of each, so one red run is a red test, and nothing is retried or hidden. A bare `@repeat` runs the scenario `repeat.defaultCount` times (2 unless configured). The number counts all runs, the first one included: `@repeat:1` is one test. Use it to find an unstable test or to average a timing. Use [Ohirok.Retry](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Retry/README.md) when a failure should be run again instead.
 
 The number of the run is a column of the generated Examples, available like any Scenario Outline argument: as `<Repeat>` in step text, or in code:
 
@@ -44,11 +44,11 @@ The tag is moved to the generated Examples blocks, so every generated test carri
 
 ### Running the runs one at a time or together
 
-Repeat only multiplies. Whether the runs overlap is the test runner's setting and, if you use it, the parallelism tags of [Ohirok.Parallel](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Parallel/README.md), which apply to the generated tests like to any others.
+Repeat only multiplies. Whether the runs overlap is the test runner's setting and, if you use it, the parallelism tags of [Ohirok.Parallel](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Parallel/README.md), which apply to the generated tests like to any others.
 
 ### With Variants
 
-Install [Ohirok.Variants](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Variants/README.md) as well, and every variant is repeated: `@Browser:Chrome @Browser:Firefox @repeat:5` makes ten tests. Repeat runs after Variants by default (see the order below).
+Install [Ohirok.Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md) as well, and every variant is repeated: `@Browser:Chrome @Browser:Firefox @repeat:5` makes ten tests. Repeat runs after Variants by default (see the order below).
 
 ## Configuration
 
@@ -72,4 +72,4 @@ The plugin rewrites the parsed feature before anything is generated: a tagged sc
 
 ## See also
 
-- [PluginChains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md): `TransformDocument` and the other generator hooks.
+- [PluginChains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md): `TransformDocument` and the other generator hooks.

@@ -3,7 +3,7 @@
 Tags scenarios and steps by their step texts. Say which step texts need a tag or a step hashtag in `reqnroll.json`, and
 every scenario using such a step gets the tag, and every such step the hashtag, so nobody has to remember to write them.
 
-Part of [Ohirok Project](https://github.com/olesme/ohirok.reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
+Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/README.md) — a plugin-authoring SDK and a set of Reqnroll plugins.
 
 ## Why
 
@@ -53,7 +53,7 @@ is generated, run and reported as if it were written with `@MockServer` above `S
 
 ## Step hashtags
 
-The same works for [step hashtags](https://github.com/olesme/ohirok.reqnroll/blob/main/src/StepHashtags/README.md), the
+The same works for [step hashtags](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/StepHashtags/README.md), the
 metadata the other plugins read from a comment above a step. A step whose text matches gets the hashtag:
 
 ```json
@@ -90,9 +90,9 @@ the step and `#retry:2` from the configuration) the written one wins.
 | --- | --- | --- |
 | `autoTags.tags` | `{}` | Tag → step-text patterns. |
 | `autoTags.hashtags` | `{}` | Step hashtag → step-text patterns. Nothing changes until a tag or a hashtag is configured. |
-| `autoTags.generationInterceptorOrder` | `500` | Position among the plugins that rewrite the feature before generation (lower first); see the [SDK README](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md). Variants runs at `1000`, so its variants are made from scenarios that already have their tags. |
+| `autoTags.generationInterceptorOrder` | `500` | Position among the plugins that rewrite the feature before generation (lower first); see the [SDK README](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md). Variants runs at `1000`, so its variants are made from scenarios that already have their tags. |
 
 ## See also
 
-- [Variants](https://github.com/olesme/ohirok.reqnroll/blob/main/src/Variants/README.md): the other plugin that rewrites the feature before generation.
-- [Plugin Chains SDK](https://github.com/olesme/ohirok.reqnroll/blob/main/src/PluginChains.Sdk/README.md): `TransformDocument`, which this plugin is built on.
+- [Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md): the other plugin that rewrites the feature before generation.
+- [Plugin Chains SDK](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/PluginChains.Sdk/README.md): `TransformDocument`, which this plugin is built on.
