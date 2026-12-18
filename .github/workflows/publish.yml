@@ -14,6 +14,8 @@ on:
           - all
           - SDK only
           - all except SDK
+          - all except SoftAssert
+          - SoftAssert only
           - listed
       packages:
         description: 'Only with scope "listed": a comma-separated list of groups (folders under src/, e.g. Variants, Reporting, PluginChains.Sdk) and package ids. An in-repo dependency of a picked package is published too only if it changed since its last version.'
@@ -128,6 +130,8 @@ jobs:
             'all' { 'all' }
             'SDK only' { 'Ohirok.Reqnroll.PluginChains.Sdk' }
             'all except SDK' { ($allIds | Where-Object { $_ -ne 'Ohirok.Reqnroll.PluginChains.Sdk' }) -join ',' }
+            'all except SoftAssert' { ($allIds | Where-Object { $_ -ne 'Ohirok.SoftAssert.ReqnrollPlugin' }) -join ',' }
+            'SoftAssert only' { 'Ohirok.SoftAssert.ReqnrollPlugin' }
             'listed' { if (-not $listed) { throw "Scope 'listed' needs the packages field: groups (folders under src/) or package ids." }; $listed }
             default { throw "Unknown scope '$($env:INPUT_SCOPE)'." }
           }
