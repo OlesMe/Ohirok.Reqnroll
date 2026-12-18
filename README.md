@@ -21,7 +21,7 @@ Plugins built on it:
 - [Retry](src/Retry/README.md): scenario, step, and block retry engine with hooks and state handling
 - [XFail](src/XFail/README.md): expected and allowed failure semantics for individual steps
 - [SoftAssert](src/SoftAssert/README.md): soft assertions that aggregate failures without aborting the scenario
-- [Parallel](src/Parallel/README.md): marked steps of a scenario run concurrently, and their failures are reported together; scenarios can be limited to one at a time, a few at a time, groups, or alone
+- [Parallel](src/Parallel/README.md): control over what runs at once, at two levels: marked steps of a scenario run concurrently and fail together, and scenarios are limited to one at a time, a few at a time, groups, or alone
 - [Variants](src/Variants/README.md): one test per variant (`@Browser:Chrome @Browser:Firefox`)
 - [Repeat](src/Repeat/README.md): one test per run (`@repeat:10`, one at a time or a few at a time), to find unstable tests or average a timing
 - [AutoTags](src/AutoTags/README.md): tags and step hashtags from step texts (a mock-server step gets `@MockServer`, payment steps `#retry:2`)
@@ -173,7 +173,9 @@ Scenario: Multiple checks
 
 ### Parallel
 
-Mark steps with `#parallel` hashtag or `ParallelStep` attribute and they run concurrently; the plugin waits for them before the next ordinary step, and reports every failed one after the last step.
+The plugin controls what runs at once on two levels: the steps inside one scenario, and the scenarios themselves.
+
+**Steps.** Mark steps with the `#parallel` hashtag or the `ParallelStep` attribute and they run concurrently; the plugin waits for them before the next ordinary step, and reports every failed one after the last step.
 
 ```gherkin
 #parallel
@@ -183,7 +185,7 @@ Then an email is sent to the customer
 Then the order is closed
 ```
 
-The same plugin limits how many scenarios run at once. `@sequential` runs the Examples rows or `@repeat` runs of a scenario one at a time, `@parallel:max:3` and `@parallel:group:db` set a limit for a scenario or a group, and `@exclusive` keeps every other test away. They are carried out with the attributes of your test runner (`runner` mode) or with a gate held through the `AfterScenario` hooks (`gate` mode); what each runner can express exactly, and the build errors for what it cannot, are in the [Parallel README](src/Parallel/README.md#scenario-parallelism).
+**Scenarios.** The plugin limits how many scenarios run at once. `@sequential` runs the Examples rows or `@repeat` runs of a scenario one at a time, `@parallel:max:3` and `@parallel:group:db` set a limit for a scenario or a group, and `@exclusive` keeps every other test away. They are carried out with the attributes of your test runner (`runner` mode) or with a gate held through the `AfterScenario` hooks (`gate` mode); what each runner can express exactly, and the build errors for what it cannot, are in the [Parallel README](src/Parallel/README.md#scenario-parallelism).
 
 ### Variants
 
