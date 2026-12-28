@@ -10,6 +10,8 @@ namespace Ohirok.PluginChains.Common
         /// <summary>
         /// Adds a handler that Reqnroll waits for. An <c>async</c> lambda given to <c>AddHandler</c> becomes
         /// <c>async void</c>: nothing waits for it, and its exception ends the process.
+        /// <para>It runs before the handlers of <c>AddHandler</c>, and maybe before Reqnroll's formatters have seen the event: do
+        /// not write output of a step from a handler of its start.</para>
         /// </summary>
         public static void AddAsyncHandler<TEvent>(this ITestThreadExecutionEventPublisher publisher, Func<TEvent, Task> handler)
             where TEvent : IExecutionEvent
