@@ -174,6 +174,7 @@
   </Folder>
   <Folder Name="/tests/PersistentCleanupTests/">
     <Project Path="tests/PersistentCleanupTests/PersistentCleanupCustomStorageNUnitTests/PersistentCleanupCustomStorageNUnitTests.csproj" />
+    <Project Path="tests/PersistentCleanupTests/PersistentCleanupDefaultsNUnitTests/PersistentCleanupDefaultsNUnitTests.csproj" />
     <Project Path="tests/PersistentCleanupTests/PersistentCleanupSqliteNUnitTests/PersistentCleanupSqliteNUnitTests.csproj" />
   </Folder>
     <Folder Name="/tests/ParallelTests/">

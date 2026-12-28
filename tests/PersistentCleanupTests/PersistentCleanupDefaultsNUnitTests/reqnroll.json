@@ -1,0 +1,5 @@
+{
+  "persistentCleanup": {
+    "dbPath": "defaults-cleanup.db"
+  }
+}

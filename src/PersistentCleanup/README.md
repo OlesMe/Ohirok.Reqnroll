@@ -40,8 +40,8 @@ Instead of guessing what a previous run left behind, the plugin remembers exactl
 
 1. When a scenario creates an entity, the cleanup action for it is registered together with whatever is needed to undo it: the actual ID, the actual generated name and so on.
 2. The pending cleanup is persisted and does not live only in memory. It outlives the test process.
-3. When a scenario passes, its cleanup runs as usual and is removed from the store.
-4. When a scenario fails, its entities are kept and their identifiers are logged so you can investigate the failure on the exact data that caused it.
+3. When a scenario passes, your own `[AfterScenario]` hook runs its cleanup and the record leaves the store (see [Cleaning up after a scenario](#cleaning-up-after-a-scenario)).
+4. When a scenario fails, the hook leaves its entities, so you can investigate the failure on the exact data that caused it.
 5. If the run is interrupted, only the persisted record remains.
 6. At the start of the next run, the plugin executes all leftover cleanups before any scenario starts. You can also run them manually once you are done investigating.
 
@@ -113,8 +113,8 @@ public class UserSteps(ICleanupService cleanupService)
         var id = Guid.NewGuid().ToString();
         api.CreateUser(id);
 
-        await cleanupService.AddAsync<UserCleanupActions>(
-            x => x.DeleteUser(id),
+        await cleanupService.AddAsync(
+            () => UserCleanupActions.DeleteUser(id),
             description: $"Delete test user {id}");
     }
 }
@@ -135,12 +135,46 @@ Rules for cleanup methods:
 - They should depend only on persisted data, not on in-memory scenario state.
 - The attribute key is optional; if omitted, the method name is used.
 
+### Cleaning up after a scenario
+
+The plugin does not run cleanups at the end of a scenario by itself. `AddAsync` returns the id of the record, and `PerformAsync(id)` executes it and removes it, so a hook decides what is deleted and when:
+
+```csharp
+[Binding]
+public class UserSteps(ICleanupService cleanupService, ScenarioContext scenarioContext)
+{
+    private readonly List<string> _cleanups = [];
+
+    [Given("a user exists")]
+    public async Task GivenAUserExists()
+    {
+        // ...
+        _cleanups.Add(await cleanupService.AddAsync(() => UserCleanupActions.DeleteUser(id)));
+    }
+
+    [AfterScenario]
+    public async Task DeleteWhatPassed()
+    {
+        // A failed scenario keeps its data until the next run.
+        if (scenarioContext.TestError is not null) return;
+        foreach (var id in Enumerable.Reverse(_cleanups))
+            await cleanupService.PerformAsync(id);
+    }
+}
+```
+
+| Method | What it does |
+| --- | --- |
+| `PerformAsync(id)` | Executes one record |
+| `PerformAllAsync()` | Executes every leftover record of the scope |
+| `DeleteAsync(id)` | Forgets a record without executing it |
+
 ## When it runs
 
 | Moment | What happens |
 | --- | --- |
-| Start of the test run | Leftover cleanups from previous runs are executed |
-| Scenario finishes | Its own cleanup is executed and its record is removed |
+| Start of the test run | Leftover cleanups from previous runs are executed, before your own `[BeforeTestRun]` hooks. If a cleanup needs something those hooks set up, turn `autoPerformOnStart` off and call `PerformAllAsync` from a later hook |
+| Scenario finishes | Nothing, unless your hook calls `PerformAsync` |
 | Run is interrupted | Records stay in the store and are handled by the next run |
 
 ## Comparison of approaches
