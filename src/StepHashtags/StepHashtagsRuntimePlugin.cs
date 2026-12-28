@@ -36,7 +36,7 @@ namespace Ohirok.StepHashtags.ReqnrollPlugin
                 // Set() runs before testRunner.Given/When/Then(...) is called, i.e. before Reqnroll's formatter
                 // pipeline has pushed a step tracker for this step; any output written that early is silently lost.
                 var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
-                eventPublisher.AddHandler<StepStartedEvent>(async evt =>
+                eventPublisher.AddAsyncHandler<StepStartedEvent>(async evt =>
                 {
                     var hashtags = ((ScenarioContext)evt.ScenarioContext).GetStepHashtags();
                     if (!hashtags.Any()) return;
