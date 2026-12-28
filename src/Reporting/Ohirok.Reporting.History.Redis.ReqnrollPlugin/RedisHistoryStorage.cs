@@ -93,7 +93,7 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
         {
             return new ReportHistoryRunSnapshot
             {
-                RunAt = DateTimeOffset.Parse(payload.RunAt),
+                RunAt = DateTimeOffset.Parse(payload.RunAt, System.Globalization.CultureInfo.InvariantCulture),
                 RunId = payload.RunId,
                 RunUrl = payload.RunUrl,
                 Scenarios = [.. payload.Scenarios.Select(s => new ReportHistoryScenarioOutcome
