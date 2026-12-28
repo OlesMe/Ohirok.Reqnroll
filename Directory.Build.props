@@ -27,7 +27,13 @@
          this to plugin-chains_icon_128x128.png since it's the SDK core, not a plugin. -->
     <PackageIconSourcePath Condition="'$(PackageIconSourcePath)' == ''">$(MSBuildThisFileDirectory)assets\icon_128x128.png</PackageIconSourcePath>
     <PackageIcon>icon.png</PackageIcon>
+    <!-- The rules are chosen in .editorconfig. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
+
+  <ItemGroup Condition="$(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/'))">
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" />
+  </ItemGroup>
 
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>

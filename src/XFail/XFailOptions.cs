@@ -53,8 +53,7 @@ namespace Ohirok.XFail.ReqnrollPlugin
                     ? "(string message, Exception innerException)"
                     : "(string message)";
                 throw new ArgumentException(
-                    $"Exception type {type.Name} must have a public constructor {expected}",
-                    nameof(T));
+                    $"Exception type {type.Name} must have a public constructor {expected}");
             }
         }
     }

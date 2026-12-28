@@ -47,6 +47,10 @@
     <PackageVersion Include="Reqnroll.ExternalData" Version="$(OhirokReqnrollVersion)" />
   </ItemGroup>
 
+  <ItemGroup Label="Analyzers">
+    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
+  </ItemGroup>
+
   <ItemGroup Label="Source generators">
     <!-- The oldest compiler that runs incremental generators, so the generators work in every current IDE and SDK. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.1.0" />
@@ -65,7 +69,7 @@
     <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
     <PackageVersion Include="StackExchange.Redis" Version="3.4.31" />
-    <PackageVersion Include="System.Text.Json" Version="10.0.14" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

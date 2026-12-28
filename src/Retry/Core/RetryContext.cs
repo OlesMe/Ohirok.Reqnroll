@@ -144,7 +144,7 @@ namespace Ohirok.Retry.Core
 
         internal bool CheckTimeout() => Timeout > TimeSpan.Zero && Elapsed > Timeout;
 
-        public void Dispose()
+        public new void Dispose()
         {
             CurrentScenarioContext = null;
             ScenarioBackup = null;
