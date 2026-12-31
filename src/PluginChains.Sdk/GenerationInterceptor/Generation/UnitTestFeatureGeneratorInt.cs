@@ -33,7 +33,9 @@ namespace Ohirok.GenerationInterceptor.Generation;
 [SuppressMessage("ReSharper", "BitwiseOperatorOnEnumWithoutFlags")]
 #region INTERCEPT
 //SHADOW COPY of Reqnroll.Generator.Generation.UnitTestFeatureGenerator
-public class UnitTestFeatureGeneratorInt : IFeatureGenerator
+// Inherits it because Reqnroll's TestGenerator hands the FeatureFileInput to that type only, and IFeatureGenerator is listed
+// again so that the interface calls the method below. ITestGenerator stays free for other plugins (Reqnroll.ExternalData).
+public class UnitTestFeatureGeneratorInt : UnitTestFeatureGenerator, IFeatureGenerator
 #endregion
 {
     private readonly CodeDomHelper _codeDomHelper;
@@ -58,6 +60,9 @@ public class UnitTestFeatureGeneratorInt : IFeatureGenerator
         CodeDomHelper codeDomHelper,
         ReqnrollConfiguration reqnrollConfiguration,
         IDecoratorRegistry decoratorRegistry)
+        #region INTERCEPT
+        : base(testGeneratorProvider, codeDomHelper, reqnrollConfiguration, decoratorRegistry)
+        #endregion
     {
         _testGeneratorProvider = testGeneratorProvider;
         _codeDomHelper = codeDomHelper;
@@ -72,17 +77,20 @@ public class UnitTestFeatureGeneratorInt : IFeatureGenerator
         #endregion
     }
 
-    public string TestClassNameFormat { get; set; } = "{0}Feature";
+    #region INTERCEPT
+    // TestClassNameFormat is inherited. So is FeatureFileInput, but it is internal there. Without it the name of the Cucumber
+    // messages resource would be guessed from the folder of the feature, which is wrong for a file included with a Link.
+    private static readonly PropertyInfo InheritedInput =
+        typeof(UnitTestFeatureGenerator).GetProperty("FeatureFileInput", BindingFlags.Instance | BindingFlags.NonPublic)
+        ?? throw new InvalidOperationException("This version of Reqnroll has no UnitTestFeatureGenerator.FeatureFileInput.");
 
-    [Obsolete("Pass this via GenerateUnitTestFixture method in v4")]
-    internal FeatureFileInput FeatureFileInput { get; set; }
+    private FeatureFileInput FeatureFileInput => (FeatureFileInput)InheritedInput.GetValue(this);
 
-    public UnitTestFeatureGenerationResult GenerateUnitTestFixture(ReqnrollDocument document, string testClassName, string targetNamespace)
+    public new UnitTestFeatureGenerationResult GenerateUnitTestFixture(ReqnrollDocument document, string testClassName, string targetNamespace)
+    #endregion
     {
-#pragma warning disable CS0618 // Type or member is obsolete
         var messagesResourceName = FeatureFileInput?.MessagesResourceName;
         var featureFileInput = FeatureFileInput;
-#pragma warning restore CS0618 // Type or member is obsolete
         var codeNamespace = CreateNamespace(targetNamespace);
         #region INTERCEPT
         // Before anything is generated: the test code and the Cucumber messages are both built from this document.
