@@ -323,6 +323,19 @@ show such a scenario as plainly passed, with the plugin's notes, at best, as tex
 | [HookFailure](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/HookFailure/README.md): cleanup hooks failed (default) | failed, naming every failed hook | failed, on the last hook; the earlier failed hooks as passed steps with their error in the output | failed, with a `HookFailed` issue per failed hook |
 | HookFailure: cleanup hooks failed, `"result": "report"` | passed | passed; the errors in the hooks' output | *passed with warnings* (`HookFailed`) |
 
+## What failures have in common
+
+Under the features with the most failures, the front page names what failed scenarios share:
+
+- **the same error**, or the same failed hook, in three scenarios or more. Errors that differ only in numbers and ids
+  count as the same.
+- **a tag, a custom filter match or a value of an Examples column**: three scenarios or more failed with it, at least 80% of
+  all that have it, and at least twice the share of the others. The line shows both, for example
+  *browser = safari, 12 of 12 failed · others 1 of 24*. A value is compared with the other values of its column.
+
+It is a coincidence to look at and not a proven cause. A tag that only one scenario outline has is not named. When a
+report holds several builds, a scenario counts by its latest result. The lists follow the filters of the page.
+
 ## History and health
 
 Historical comparisons use the `reportingHistory` section in `reqnroll.json` and the `Ohirok.Reporting.History.*` packages.
@@ -355,6 +368,17 @@ All history settings are optional. The selected backend determines whether it ne
 | `dbPath` / `filePath` / `connectionString` | SQLite: `reporting-history.db`; filesystem: `reporting-history.ndjson`; SQL-based backends: none by default | Storage-specific connection/path configuration required by the selected adapter. |
 
 Backend-specific values such as `dbPath`, `filePath`, or `connectionString` are only required when the selected backend needs them. For example, SQLite can safely use a default local file such as `reporting-history.db`, while SQL Server/PostgreSQL/MySQL/Mongo/Cosmos/Redis require a real connection string or endpoint-specific configuration.
+
+### Scenarios that became much slower
+
+With history, the front page lists passed scenarios that took much longer than before, and each says so under its
+history. All of these must be true, since the time of a test varies:
+
+- at least three earlier passed runs in the health window (`historyWindow`);
+- at least twice the median of those runs, and 1.5 times the longest of them;
+- at least one second longer than the median.
+
+The time is the sum of the steps, without hooks.
 
 ### Links from history to full reports
 

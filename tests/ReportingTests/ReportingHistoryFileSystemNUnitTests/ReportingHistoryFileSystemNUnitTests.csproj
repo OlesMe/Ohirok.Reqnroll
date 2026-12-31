@@ -11,12 +11,18 @@
     <PackageReference Include="Reqnroll.NUnit" />
     <PackageReference Include="NUnit" />
     <PackageReference Include="NUnit3TestAdapter" />
+    <!-- Runs the rules of report.js that decide what the report claims. -->
+    <PackageReference Include="Jint" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Reporting\Ohirok.Reporting.History.FileSystem.ReqnrollPlugin\Ohirok.Reporting.History.FileSystem.ReqnrollPlugin.csproj" />
     <!-- Drives OhirokReportFormatter itself end-to-end, not just IReportHistoryStorage -->
     <ProjectReference Include="..\..\..\src\Reporting\Ohirok.Reporting.ReqnrollPlugin\Ohirok.Reporting.ReqnrollPlugin.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\src\Reporting\Ohirok.Reporting.Core\Rendering\Assets\report.js" Link="report.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
