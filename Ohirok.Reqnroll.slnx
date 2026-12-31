@@ -85,6 +85,7 @@
   <Folder Name="/src/">
     <Project Path="src/AutoTags/Ohirok.AutoTags.ReqnrollPlugin.csproj" />
     <Project Path="src/HookFailure/Ohirok.HookFailure.ReqnrollPlugin.csproj" />
+    <Project Path="src/SharedContexts/Ohirok.SharedContexts.ReqnrollPlugin.csproj" />
     <Project Path="src/Ignore/Ohirok.Ignore.ReqnrollPlugin.csproj" />
     <Project Path="src/Parallel/Ohirok.Parallel.ReqnrollPlugin.csproj" />
     <Project Path="src/OpenTelemetry/Ohirok.OpenTelemetry.ReqnrollPlugin.csproj" />
@@ -158,6 +159,18 @@
     <Project Path="tests/HookFailureTests/HookFailureTUnitTests.Negative/HookFailureTUnitTests.Negative.csproj" />
     <Project Path="tests/HookFailureTests/HookFailureXunitTests/HookFailureXunitTests.csproj" />
     <Project Path="tests/HookFailureTests/HookFailureXunitTests.Negative/HookFailureXunitTests.Negative.csproj" />
+  </Folder>
+  <Folder Name="/tests/SharedContextsTests/">
+    <File Path="tests/SharedContextsTests/SharedContextsTests.Runner.props" />
+    <File Path="tests/SharedContextsTests/expected-failures.json" />
+    <Project Path="tests/SharedContextsTests/SharedContextsMsTestTests/SharedContextsMsTestTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsMsTestTests.Negative/SharedContextsMsTestTests.Negative.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsNUnitTests/SharedContextsNUnitTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsNUnitTests.Negative/SharedContextsNUnitTests.Negative.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsTUnitTests/SharedContextsTUnitTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsTUnitTests.Negative/SharedContextsTUnitTests.Negative.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsXunitTests/SharedContextsXunitTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsXunitTests.Negative/SharedContextsXunitTests.Negative.csproj" />
   </Folder>
   <Folder Name="/tests/OpenTelemetryTests/">
     <File Path="tests/OpenTelemetryTests/OpenTelemetryTests.Runner.props" />

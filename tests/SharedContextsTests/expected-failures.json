@@ -1,0 +1,22 @@
+[
+  {
+    "scenario": "FAIL_A_scenario_of_a_rule_whose_hook_failed",
+    "error": "InvalidOperationException: the server is down, try 1$",
+    "attempts": "1"
+  },
+  {
+    "scenario": "FAIL_Another_scenario_of_a_rule_whose_hook_failed",
+    "error": "InvalidOperationException: the server is down, try 1$",
+    "attempts": "1"
+  },
+  {
+    "scenario": "FAIL_A_scenario_after_a_failed_shared_Background",
+    "error": "InvalidOperationException: the import failed, try 1$",
+    "attempts": "1"
+  },
+  {
+    "scenario": "FAIL_Another_scenario_after_a_failed_shared_Background",
+    "error": "InvalidOperationException: the import failed, try 1$",
+    "attempts": "1"
+  }
+]
