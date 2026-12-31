@@ -63,12 +63,33 @@ public sealed class MySqlHistoryStorage : IReportHistoryStorage
     /// <summary>Upserts by RunId (Option A): when <paramref name="snapshot"/>.RunId is
     /// non-null and a row with the same RunId already exists, the two are merged (see
     /// <see cref="ReportHistorySnapshotMerger"/>) and that row is UPDATEd in place instead of a second
-    /// row being INSERTed. The SELECT-merge-UPDATE/INSERT sequence runs inside one transaction so a
-    /// concurrent writer can't interleave between the lookup and the write.</summary>
+        /// row being INSERTed. A named lock of the server keeps other writers out meanwhile: jobs of one
+        /// pipeline save their part of the same run at the same time.</summary>
     public async Task SaveRunAsync(ReportHistoryRunSnapshot snapshot, CancellationToken ct = default)
     {
         using var connection = new MySqlConnection(_connectionString);
         await connection.OpenAsync(ct);
+
+            // The lock belongs to the connection, which goes back to the pool: it has to be released.
+            using (var lockCommand = new MySqlCommand("SELECT GET_LOCK('OhirokReportHistory', 30)", connection))
+            {
+                if (Convert.ToInt32(await lockCommand.ExecuteScalarAsync(ct)) != 1)
+                    throw new TimeoutException("Other writers kept the report history locked for 30 seconds.");
+            }
+
+            try
+            {
+                await SaveRunAsync(connection, snapshot, ct);
+            }
+            finally
+            {
+                using var releaseCommand = new MySqlCommand("SELECT RELEASE_LOCK('OhirokReportHistory')", connection);
+                await releaseCommand.ExecuteScalarAsync(CancellationToken.None);
+            }
+        }
+
+        private static async Task SaveRunAsync(MySqlConnection connection, ReportHistoryRunSnapshot snapshot, CancellationToken ct)
+        {
         using var transaction = await connection.BeginTransactionAsync(ct);
 
         long? existingId = null;

@@ -26,6 +26,8 @@ public static class HistoryStorageSetup
 
 `storage` here is the `IReportHistoryStorage` already registered by this plugin (a placeholder with no backing store until `UseStorage` is called). `UseStorage` throws if a storage implementation is already configured, unless `ignoreIfExists: true`.
 
+The plugin calls `InitializeAsync` of your storage once, before it is first used.
+
 > Breaking change: `IReportHistoryStorage` moved from a per-scenario `ReportHistoryRecord`-based contract (`SaveRunAsync(ReportHistoryRecord)` / `GetRecentRunsAsync(scenarioKey, count)`) to a per-run snapshot contract (`SaveRunAsync(ReportHistoryRunSnapshot)` / `GetRecentRunsAsync(count)`, where the snapshot embeds every scenario's outcome for that run). Any custom `IReportHistoryStorage` implementation must be updated to the new contract — see `Ohirok.Reporting.History.Core`'s README for the full shape.
 
 ## Configuration
