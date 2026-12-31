@@ -43,3 +43,37 @@ Scenario: A scenario without variant tags is unchanged
 @issue:123
 Scenario: Tags of keys that are not configured are left alone
 	Then the variant Browser is not set
+
+@Browser:Chrome @Browser:Safari
+Scenario Outline: A table of variants multiplies the examples
+	Then the variant Browser is one of Chrome, Safari
+	And the variant Device is one of phone, tablet
+	And the step argument "<query>" is the variant query
+	And the step argument "<Locale>" is the variant Locale
+
+	Examples:
+		| query      |
+		| headphones |
+
+	@variants
+	Examples:
+		| Device | Locale |
+		| phone  | uk-UA  |
+		| tablet | de-DE  |
+
+	@excluding
+	Examples:
+		| Browser | Device |
+		| Safari  | tablet |
+
+@pairwise @Browser:Chrome @Browser:Firefox @OS:Linux @OS:Windows
+Scenario Outline: Pairwise runs every pair of variants once
+	Then the variant Browser is one of Chrome, Firefox
+	And the variant OS is one of Linux, Windows
+	And the variant Size is one of small, large
+
+	@variants
+	Examples:
+		| Size  |
+		| small |
+		| large |

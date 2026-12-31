@@ -25,5 +25,16 @@
     "tags": [ [ "@Browser:Chrome", "@OS:Linux" ], [ "@Browser:Firefox", "@OS:Linux" ] ]
   },
   { "scenario": "A scenario in the rule uses the rule's variants", "tags": [ [ "@Browser:Safari" ] ] },
-  { "scenario": "A scenario in the rule can still replace them", "tags": [ [ "@Browser:Opera" ] ] }
+  { "scenario": "A scenario in the rule can still replace them", "tags": [ [ "@Browser:Opera" ] ] },
+  {
+    "scenario": "A table of variants multiplies the examples",
+    "tags": [ [ "@Browser:Chrome" ], [ "@Browser:Chrome" ], [ "@Browser:Safari" ] ]
+  },
+  {
+    "scenario": "Pairwise runs every pair of variants once",
+    "tags": [
+      [ "@pairwise", "@Browser:Chrome", "@OS:Linux" ], [ "@pairwise", "@Browser:Chrome", "@OS:Windows" ],
+      [ "@pairwise", "@Browser:Firefox", "@OS:Linux" ], [ "@pairwise", "@Browser:Firefox", "@OS:Windows" ]
+    ]
+  }
 ]
