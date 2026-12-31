@@ -371,7 +371,7 @@ Checked on 2026-11-28 against the Ohirok plugins (Retry, XFail, SoftAssert, Step
 
 | Plugin (version, downloads) | What it replaces | With the Ohirok plugins | What to do |
 | --- | --- | --- | --- |
-| ReportPortal.Reqnroll 1.6.0, 1.2M | `IAsyncBindingInvoker` → `SafeBindingInvoker` (global container), only when enabled | Works: the Ohirok chain wraps `SafeBindingInvoker` (run, [compatibility test](https://github.com/olesme/Ohirok.Reqnroll/tree/main/tests/CompatibilityTests/ReportPortalNUnitTests)). Before SDK 0.0.1 the Ohirok runtime links were silently dropped | Nothing. See [Reporting tools](#reporting-tools-not-built-on-cucumber-messages) for what the agent shows |
+| ReportPortal.Reqnroll 1.7.0, 1.2M | `IAsyncBindingInvoker` → `SafeBindingInvoker` (global container), only when enabled | Works: the Ohirok chain wraps `SafeBindingInvoker` (run, [compatibility test](https://github.com/olesme/Ohirok.Reqnroll/tree/main/tests/CompatibilityTests/ReportPortalNUnitTests)). Before SDK 0.0.1 the Ohirok runtime links were silently dropped | Nothing. See [Reporting tools](#reporting-tools-not-built-on-cucumber-messages) for what the agent shows |
 | VariantsPlugin 2.0.5, 198k | `IFeatureGeneratorProvider "default"` and `IUnitTestGeneratorProvider`, always | **Conflict**: one feature generator excludes the other; in our run the Ohirok one won and `@Operator:Alpha @Operator:Beta` produced one test instead of two (run). Without Ohirok it also writes wrong Cucumber messages when a variant scenario is not the last one: each variant takes the next scenario's pickle (run) | Replace it with [Ohirok.Variants](https://github.com/olesme/Ohirok.Reqnroll/blob/main/src/Variants/README.md): same tag syntax, correct messages, every runner |
 | NUnitRetry.ReqnrollPlugin 2.1.0, 703k | `IUnitTestGeneratorProvider` (subclass of the NUnit provider) | Works: its `[NRetry]` and the Ohirok generated code are both in the test (run) | Use one retry plugin per scenario: its `@Retry(N)` and Ohirok's `@retry:N` are separate |
 | xRetry.Reqnroll 1.1.0, 603k; xRetry.v3.Reqnroll 1.0.0, 12k | `IUnitTestGeneratorProvider` | Same mechanism as NUnitRetry, so it combines (not run) | As NUnitRetry |
@@ -406,43 +406,23 @@ For generation use generator interceptors for code and Reqnroll's tag decorators
 
 ### Reporting tools not built on Cucumber Messages
 
-The Ohirok plugins report through Reqnroll's standard channels: the step and scenario status, `IReqnrollOutputHelper` and attachments, which Reqnroll turns into Cucumber Messages. A reporter that reads those channels (Reqnroll's HTML formatter, the Ohirok report, any `ICucumberMessageFormatter`) sees what every plugin did without knowing about it. The ReportPortal agent (ReportPortal.Reqnroll) collects through its own hooks and reads only the final `ScenarioExecutionStatus` and `TestError`: it shows the outcome the Ohirok plugins produced (an expected failure as passed, a retried scenario by its final result), but not their output (warnings, issues, XFail and Retry notes). Making the agent read the output or the Cucumber Messages would close that for every plugin at once; that is a change for the agent, not for the plugins.
+The Ohirok plugins report through Reqnroll's standard channels: the step and scenario status, `IReqnrollOutputHelper` and attachments, which Reqnroll turns into Cucumber Messages. A reporter that reads those channels (Reqnroll's HTML formatter, the Ohirok report, any `ICucumberMessageFormatter`) sees what every plugin did without knowing about it.
 
-Until then, nothing has to be built per plugin: every event an Ohirok plugin reports also has a lifecycle hook, so a few lines in your own test project send it wherever you want, ReportPortal included. `ReportPortal.Shared` (a dependency of ReportPortal.Reqnroll) logs to the test that is running:
+ReportPortal.Reqnroll collects through its own hooks and, from version 1.7.0, also forwards the output and the attachments. It shows the outcome the Ohirok plugins produced (an expected failure as passed, a retried scenario by its final result), with their notes in the log of the step or the scenario. The [compatibility test](https://github.com/olesme/Ohirok.Reqnroll/tree/main/tests/CompatibilityTests/ReportPortalNUnitTests) checks it.
+
+A tool that reads neither the output nor the messages gets the events from lifecycle hooks in your test project:
 
 `````csharp
 using Ohirok.Retry.Attributes;
 using Ohirok.Retry.Core;
-using Ohirok.SoftAssert.Attributes;
-using Ohirok.SoftAssert.Core;
-using Ohirok.XFail.ReqnrollPlugin;
-using Ohirok.XFail.ReqnrollPlugin.Attributes;
-using ReportPortal.Shared;
 using Reqnroll;
 
 [Binding]
-public class OhirokToReportPortal
+public class RetriesToMyTool
 {
     [OnRetry]
     public void Retried(RetryContext retry) =>
-        Context.Current.Log.Warn($"Retry {retry.Type}: attempt {retry.Attempt} failed: {retry.LastException?.Message}");
-
-    [AfterRetryLoop]
-    public void RetryFinished(RetryContext retry)
-    {
-        foreach (var hookFailure in retry.HookFailures) Context.Current.Log.Warn(hookFailure);
-        Context.Current.Log.Info($"Retry {retry.Type} {retry.Status} after {retry.Attempt} attempts"
-            + (retry.IsFailed ? $": {retry.LastException?.Message}" : ""));
-    }
-
-    [OnXFail, OnAFail]
-    public void ExpectedFailure(XFailScenarioContext xfail) =>
-        Context.Current.Log.Warn(xfail.Failed
-            ? $"{xfail.Mode} failure: {xfail.Exception!.GetType().Name}: {xfail.Exception.Message}"
-            : $"{xfail.Mode}: no failure happened");
-
-    [OnSoftFailure]
-    public void SoftFailure(SoftAssertContext soft) => Context.Current.Log.Error($"Soft failure: {soft.Error?.Message}");
+        MyTool.Log($"Retry {retry.Type}: attempt {retry.Attempt} failed: {retry.LastException?.Message}");
 }
 `````
 
@@ -451,7 +431,7 @@ What the hooks cover:
 | Plugin | Reported to the output | Hook that sees it |
 | --- | --- | --- |
 | Retry | each failed attempt, the decision, the result, a timeout with its last error, `AfterScenario` failures of retried attempts | `[OnRetry]`, `[OnRetryDecision]`, `[AfterRetryLoop]` (`Status`, `LastException`, whose message names the last error after a timeout, `HookFailures`) |
-| XFail | an expected or allowed failure that happened, an allowed failure that did not | `[OnXFail]`, `[OnAFail]` (`Exception` is null when no failure happened). A violated expectation (wrong exception, unexpected pass of `#xfail`) fails the test, so the agent sees it as a failure with its message |
+| XFail | an expected or allowed failure that happened, an allowed failure that did not | `[OnXFail]`, `[OnAFail]` (`Exception` is null when no failure happened). A violated expectation (wrong exception, unexpected pass of `#xfail`) fails the test, so the tool sees it as a failure with its message |
 | SoftAssert | each soft failure, the aggregate at the flush | `[OnSoftFailure]`, `[OnSoftFlush]` |
 | Ignore | a step skipped by `#ignore` | No hook needed: the step is reported through Reqnroll's `ISkippedStepHandler`, which the ReportPortal agent implements |
 

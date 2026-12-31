@@ -10,6 +10,7 @@ namespace ReportPortalNUnitTests;
 public class Steps(IObjectContainer container)
 {
     private static int _attempts;
+    private static int _calls;
 
     [Then("the binding invoker chain ends with SafeBindingInvoker under the Ohirok links")]
     public void ChainEndsWithReportPortal()
@@ -32,6 +33,12 @@ public class Steps(IObjectContainer container)
         if (Interlocked.Increment(ref _attempts) == 1) throw new InvalidOperationException("first attempt fails");
     }
 
+    [Given("a step that fails every other time")]
+    public void FailsEveryOtherTime()
+    {
+        if (Interlocked.Increment(ref _calls) % 2 == 1) throw new InvalidOperationException("every other call fails");
+    }
+
     [Given("a step that throws InvalidOperationException")]
     public void Throws() => throw new InvalidOperationException("expected failure");
 
@@ -40,6 +47,10 @@ public class Steps(IObjectContainer container)
     {
         lock (HookProbe.Fired) Assert.That(HookProbe.Fired, Does.Contain(hook));
     }
+
+    [Then("ReportPortal has received {string}")]
+    public async Task ReportPortalHasReceived(string text) =>
+        Assert.That(await ReportPortalStub.HasLogAsync(text), Is.True, $"The logs: {ReportPortalStub.AllLogs}");
 
     // Each link keeps the next one in a field; walk them down to the innermost invoker.
     private static string[] ChainOf(IAsyncBindingInvoker invoker)
