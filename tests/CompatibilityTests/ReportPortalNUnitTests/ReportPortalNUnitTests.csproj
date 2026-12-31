@@ -4,6 +4,8 @@
   Compatibility with ReportPortal.Reqnroll, which is not built on the SDK and replaces IAsyncBindingInvoker with its
   own SafeBindingInvoker in the global container. The Ohirok plugins chain their links in the test-thread
   container, so the chain must wrap ReportPortal's invoker whatever order the plugins load in.
+  The agent forwards Reqnroll's output, so the notes of the plugins must reach the server: ReportPortalStub stands in
+  for it and keeps the logs it receives.
   -->
 
   <PropertyGroup>
