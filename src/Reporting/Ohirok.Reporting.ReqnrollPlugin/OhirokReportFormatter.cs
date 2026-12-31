@@ -236,9 +236,10 @@ namespace Ohirok.Reporting.ReqnrollPlugin
 
                 return archiveDestinationPath;
             }
-            catch
+            catch (System.Exception ex)
             {
                 // A misbehaving history backend must never break report generation.
+                Console.WriteLine($"[Ohirok.Reporting] The run is not in the history, and the report shows none: {ex.GetType().Name}: {ex.Message}");
                 return null;
             }
         }

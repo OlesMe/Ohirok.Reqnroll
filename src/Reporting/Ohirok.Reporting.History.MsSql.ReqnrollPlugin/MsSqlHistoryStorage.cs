@@ -56,8 +56,8 @@ namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin
         /// <summary>Upserts by RunId (Option A): when <paramref name="snapshot"/>.RunId is
         /// non-null and a row with the same RunId already exists, the two are merged (see
         /// <see cref="ReportHistorySnapshotMerger"/>) and that row is UPDATEd in place instead of a second
-        /// row being INSERTed. The SELECT-merge-UPDATE/INSERT sequence runs inside one transaction so a
-        /// concurrent writer can't interleave between the lookup and the write.</summary>
+        /// row being INSERTed. The sequence runs in one transaction that locks the table from the lookup on:
+        /// jobs of one pipeline save their part of the same run at the same time.</summary>
         public async Task SaveRunAsync(ReportHistoryRunSnapshot snapshot, CancellationToken ct = default)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -70,7 +70,7 @@ namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin
             if (snapshot.RunId != null)
             {
                 var selectSql = @"
-                    SELECT Id, RunAt, RunId, RunUrl, ScenariosJson FROM ReportHistoryRuns
+                    SELECT Id, RunAt, RunId, RunUrl, ScenariosJson FROM ReportHistoryRuns WITH (TABLOCKX, HOLDLOCK)
                     WHERE RunId = @RunId
                 ";
 

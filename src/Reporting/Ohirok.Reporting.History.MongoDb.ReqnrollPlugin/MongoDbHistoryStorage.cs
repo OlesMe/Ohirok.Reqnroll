@@ -94,7 +94,8 @@ namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin
                 {
                     ScenarioKey = s.ScenarioKey,
                     ScenarioName = s.ScenarioName,
-                    Outcome = (int)s.Outcome
+                    Outcome = (int)s.Outcome,
+                    SnapshotJson = s.SnapshotJson
                 }).ToList()
             };
         }
@@ -110,7 +111,8 @@ namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin
                 {
                     ScenarioKey = s.ScenarioKey,
                     ScenarioName = s.ScenarioName,
-                    Outcome = (RunOutcome)s.Outcome
+                    Outcome = (RunOutcome)s.Outcome,
+                    SnapshotJson = s.SnapshotJson
                 }).ToList()
             };
         }
@@ -132,5 +134,6 @@ namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin
         public string ScenarioKey { get; set; }
         public string ScenarioName { get; set; }
         public int Outcome { get; set; }
+        public string? SnapshotJson { get; set; }
     }
 }
