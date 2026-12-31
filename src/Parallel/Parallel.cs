@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Ohirok.PluginChains.Common;
 using Ohirok.PluginChains.Common.Reporting;
 using Reqnroll;
@@ -35,6 +36,27 @@ namespace Ohirok.Parallel
         public DateTimeOffset QueuedAt { get; }
         public TimeSpan Duration { get; internal set; }
         public Exception? Error { get; internal set; }
+
+        // When the binding method itself ran, from its first start to its last end when it was retried. Hooks and the
+        // links around the call are left out: only the methods can race.
+        private long _started;
+        private long _ended;
+
+        internal void CallStarted()
+        {
+            if (_started == 0)
+                _started = Stopwatch.GetTimestamp();
+        }
+
+        internal void CallEnded() => _ended = Stopwatch.GetTimestamp();
+
+        /// <summary>Whether several of the steps ran and every one of them ended before the next one began.</summary>
+        internal static bool RanOneAfterAnother(IEnumerable<ParallelStepContext> steps)
+        {
+            // A skipped step never called its method.
+            var ran = steps.Where(s => s._started != 0).OrderBy(s => s._started).ToArray();
+            return ran.Length > 1 && ran.Zip(ran.Skip(1), (step, next) => step._ended <= next._started).All(apart => apart);
+        }
 
         private readonly List<Action<IReqnrollOutputHelper>> _output = [];
 
@@ -78,6 +100,10 @@ namespace Ohirok.Parallel
                 if (step.Error is not null)
                     Failed.Add(step);
             }
+
+            var steps = Running.Select(r => r.Step).ToArray();
+            if (ParallelStepContext.RanOneAfterAnother(steps))
+                DeferredOutput.Enqueue(scenario, writer => writer.WriteLine(Manager.DescribeNoOverlap(steps)));
             Running.Clear();
         }
 
@@ -175,6 +201,11 @@ namespace Ohirok.Parallel
             typeof(ScenarioInfo).GetProperty("PickleStepSequence",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
             ?? throw new MissingMemberException("Reqnroll no longer has ScenarioInfo.PickleStepSequence; Ohirok.Parallel needs an update.");
+
+        internal static string DescribeNoOverlap(IEnumerable<ParallelStepContext> steps)
+            => "[PARALLEL] these steps did not overlap, each ended before the next one began: "
+                + string.Join(", ", steps.Select(s => $"'{s.Text}'"));
+
         internal static string Describe(ParallelStepContext s)
             => $"[PARALLEL] {(s.Line > 0 ? $"line {s.Line} " : "")}'{s.Text}': " + (s.Error is null
                 ? $"passed in {s.Duration.TotalMilliseconds:0} ms"
