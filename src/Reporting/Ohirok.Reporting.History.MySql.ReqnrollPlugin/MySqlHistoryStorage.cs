@@ -159,7 +159,7 @@ namespace Ohirok.Reporting.History.MySql.ReqnrollPlugin
         {
             return new ReportHistoryRunSnapshot
             {
-                RunAt = DateTimeOffset.Parse(reader.GetString(startOrdinal)),
+                RunAt = DateTimeOffset.Parse(reader.GetString(startOrdinal), System.Globalization.CultureInfo.InvariantCulture),
                 RunId = reader.IsDBNull(startOrdinal + 1) ? null : reader.GetString(startOrdinal + 1),
                 RunUrl = reader.IsDBNull(startOrdinal + 2) ? null : reader.GetString(startOrdinal + 2),
                 Scenarios = JsonSerializer.Deserialize<List<ReportHistoryScenarioOutcome>>(reader.GetString(startOrdinal + 3)) ?? new List<ReportHistoryScenarioOutcome>()

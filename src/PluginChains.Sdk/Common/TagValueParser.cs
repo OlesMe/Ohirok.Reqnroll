@@ -286,7 +286,8 @@
             while (i < s.Length && (char.IsDigit(s[i]) || s[i] == '.')) i++;
             if (i == 0) return false;
 
-            if (!double.TryParse(s.Substring(0, i), out double num)) return false;
+            if (!double.TryParse(s.Substring(0, i), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out double num)) return false;
 
             // Extract unit
             var unit = s.Substring(i).Trim().ToLowerInvariant();

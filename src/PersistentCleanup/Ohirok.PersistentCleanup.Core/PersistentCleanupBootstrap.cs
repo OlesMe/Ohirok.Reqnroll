@@ -1,6 +1,8 @@
 ﻿using Ohirok.CustomBindings;
 using Ohirok.PluginChains.Common;
-using Reqnroll.Events;
+using Reqnroll.Bindings;
+using Reqnroll.Bindings.Reflection;
+using Reqnroll.BoDi;
 using Reqnroll.Plugins;
 
 namespace Ohirok.PersistentCleanup
@@ -40,11 +42,23 @@ namespace Ohirok.PersistentCleanup
                 // A custom storage is attached later (UseStorage), so it performs leftovers from its own
                 // [BeforeTestRun] hook instead - see the CustomStorage README.
                 if (storage != null && config.AutoPerformOnStart)
-                {
-                    var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
-                    eventPublisher.AddHandler<TestRunStartedEvent>(async evt => await manager.PerformAllAsync());
-                }
+                    RegisterLeftoversHook(args.ObjectContainer);
             };
         }
+
+        // A hook and not an event handler: Reqnroll waits for it, so no scenario starts before the leftovers are deleted.
+        // It is the first [BeforeTestRun] hook: what the hooks of the project add is of this run and has to stay.
+        private static void RegisterLeftoversHook(IObjectContainer globalContainer)
+        {
+            var hook = new RuntimeBindingMethod(typeof(LeftoversHook).GetMethod(nameof(LeftoversHook.PerformLeftovers)));
+            globalContainer.Resolve<IBindingRegistry>().RegisterHookBinding(
+                globalContainer.Resolve<IBindingFactory>().CreateHookBinding(hook, HookType.BeforeTestRun, null, int.MinValue));
+        }
+    }
+
+    /// <summary>The hook <see cref="PersistentCleanupBootstrap"/> registers by hand (no [Binding] scanning needed).</summary>
+    internal static class LeftoversHook
+    {
+        public static Task PerformLeftovers(ICleanupService cleanup) => cleanup.PerformAllAsync();
     }
 }

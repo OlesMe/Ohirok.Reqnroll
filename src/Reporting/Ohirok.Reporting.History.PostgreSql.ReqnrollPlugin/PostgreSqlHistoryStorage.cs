@@ -111,7 +111,7 @@ namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin
                 await insertCommand.ExecuteNonQueryAsync(ct);
             }
 
-            transaction.Commit();
+            await transaction.CommitAsync(ct);
         }
 
         public async Task<IReadOnlyList<ReportHistoryRunSnapshot>> GetRecentRunsAsync(int count, CancellationToken ct = default)

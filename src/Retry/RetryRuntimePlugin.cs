@@ -1,4 +1,5 @@
 using Ohirok.CustomBindings;
+using Ohirok.PluginChains.Common;
 using Ohirok.Retry.Config;
 using Ohirok.Retry.Core;
 using Ohirok.Retry.Execution;
@@ -32,7 +33,7 @@ namespace Ohirok.Retry.ReqnrollPlugin
 
                 var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
 
-                eventPublisher.AddHandler<ScenarioStartedEvent>(async evt =>
+                eventPublisher.AddAsyncHandler<ScenarioStartedEvent>(async evt =>
                 {
                     if (evt.ScenarioContext is not ScenarioContext sc) return;
 
