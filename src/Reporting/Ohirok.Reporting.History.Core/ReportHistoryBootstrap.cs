@@ -7,12 +7,13 @@ namespace Ohirok.Reporting.History
     {
         public static void Setup<TConfig>(
             RuntimePluginEvents runtimePluginEvents,
-            Func<TConfig, IReportHistoryStorage> storageFactory = null)
+            Func<TConfig, IReportHistoryStorage>? storageFactory = null)
             where TConfig : ReportHistoryConfigBase, new()
         {
             PluginConfigProvider.Initialize(runtimePluginEvents);
 
-            runtimePluginEvents.CustomizeGlobalDependencies += async (sender, args) =>
+            // Not async: Reqnroll does not wait for this handler, and the formatter takes the storage right after it.
+            runtimePluginEvents.CustomizeGlobalDependencies += (_, args) =>
             {
                 TConfig config;
                 try { config = ReportHistoryConfigHelper.GetConfig<TConfig>(); }
@@ -20,10 +21,7 @@ namespace Ohirok.Reporting.History
 
                 if (!config.Enabled) return;
 
-                var storage = storageFactory?.Invoke(config);
-                if (storage != null)
-                    await storage.InitializeAsync();
-
+                var storage = storageFactory == null ? null : new DeferredHistoryStorage(() => storageFactory(config));
                 args.ObjectContainer.RegisterInstanceAs<IReportHistoryStorage>(new ReportHistoryStorageProxy(storage));
             };
         }

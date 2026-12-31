@@ -9,12 +9,13 @@ namespace Ohirok.Reporting.History
     {
         private readonly LateBoundStorageProxy<IReportHistoryStorage> _proxy;
 
-        public ReportHistoryStorageProxy(IReportHistoryStorage inner = null)
+        public ReportHistoryStorageProxy(IReportHistoryStorage? inner = null)
         {
             _proxy = new LateBoundStorageProxy<IReportHistoryStorage>(inner);
         }
 
-        public void UseStorage(IReportHistoryStorage storage, StorageReplaceMode mode) => _proxy.UseStorage(storage, mode);
+        public void UseStorage(IReportHistoryStorage storage, StorageReplaceMode mode) =>
+            _proxy.UseStorage(new DeferredHistoryStorage(() => storage), mode);
 
         public Task InitializeAsync(CancellationToken ct = default) =>
             _proxy.Current?.InitializeAsync(ct) ?? Task.CompletedTask;
