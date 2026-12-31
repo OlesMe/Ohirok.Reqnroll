@@ -56,6 +56,20 @@ A parallel step is started and not awaited. Before the next step that is not par
 so there is no queue to manage. Asynchronous and synchronous step methods both run concurrently; a synchronous one holds a
 thread-pool thread while it blocks.
 
+## When steps do not overlap
+
+Steps that may run at once can still run one after another, when one ends before the next begins. A test of a race ("only
+one of two buyers gets the last ticket") then passes and proves nothing. When no two steps of a group overlapped, the
+plugin writes that to the output of the scenario:
+
+```text
+[PARALLEL] these steps did not overlap, each ended before the next one began: 'Ann buys the ticket', 'Bob buys the ticket'
+```
+
+It is a note and changes no status: quick steps that are parallel only to save time often do not meet. What is compared is
+the time in the step methods, without their hooks; a retried step counts from its first call to its last. To make a race
+certain, let the steps wait for each other, for example with a `Barrier` in the step class.
+
 ## Failures
 
 A failed parallel step does not stop the scenario. After the last step, the scenario fails with a step *the parallel steps

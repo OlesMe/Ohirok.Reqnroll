@@ -1,7 +1,8 @@
 [
   {
     "scenario": "failures in a group before another step",
-    "error": "^AggregateException: 2 parallel step\\(s\\) failed:[\\s\\S]*basket is wrong[\\s\\S]*email is wrong"
+    "error": "^AggregateException: 2 parallel step\\(s\\) failed:[\\s\\S]*basket is wrong[\\s\\S]*email is wrong",
+    "noLog": "did not overlap"
   },
   {
     "scenario": "failure in the last group",
@@ -30,5 +31,10 @@
   {
     "scenario": "soft assert on parallel steps",
     "error": "^AggregateAssertionException: \\[SOFT ASSERTIONS FLUSH\\]"
+  },
+  {
+    "scenario": "steps that did not overlap are named",
+    "error": "^InvalidOperationException: unrelated failure",
+    "log": "did not overlap, each ended before the next one began: 'alpha ends before the next one begins', 'beta begins after it'"
   }
 ]
