@@ -6,29 +6,28 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: GeneratorPlugin(typeof(Ohirok.AutoTags.AutoTagsGeneratorPlugin))]
 
-namespace Ohirok.AutoTags
+namespace Ohirok.AutoTags;
+
+public sealed class AutoTagsGeneratorPlugin : IGeneratorPlugin
 {
-    public sealed class AutoTagsGeneratorPlugin : IGeneratorPlugin
+    public void Initialize(
+        GeneratorPluginEvents generatorPluginEvents,
+        GeneratorPluginParameters generatorPluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(
-            GeneratorPluginEvents generatorPluginEvents,
-            GeneratorPluginParameters generatorPluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
-        {
-            PluginConfigProvider.Initialize(generatorPluginEvents);
+        PluginConfigProvider.Initialize(generatorPluginEvents);
 
-            generatorPluginEvents.CustomizeDependencies += (_, args) =>
-                InterceptorRegistry.Register(args.ObjectContainer, new AutoTagsInterceptor());
-        }
+        generatorPluginEvents.CustomizeDependencies += (_, args) =>
+            InterceptorRegistry.Register(args.ObjectContainer, new AutoTagsInterceptor());
     }
+}
 
-    internal sealed class AutoTagsInterceptor : Ohirok.GenerationInterceptor.Core.GenerationInterceptor, IStepHashtagSource
-    {
-        public override int Order => AutoTagsConfig.Section.GenerationInterceptorOrder;
+internal sealed class AutoTagsInterceptor : Ohirok.GenerationInterceptor.Core.GenerationInterceptor, IStepHashtagSource
+{
+    public override int Order => AutoTagsConfig.Section.GenerationInterceptorOrder;
 
-        public override Reqnroll.Parser.ReqnrollDocument TransformDocument(Reqnroll.Parser.ReqnrollDocument document)
-            => AutoTagsConfig.Transformation.Transform(document);
+    public override Reqnroll.Parser.ReqnrollDocument TransformDocument(Reqnroll.Parser.ReqnrollDocument document)
+        => AutoTagsConfig.Transformation.Transform(document);
 
-        public string[] GetStepHashtags(Gherkin.Ast.Step step) => AutoTagsConfig.Transformation.HashtagsFor(step);
-    }
+    public string[] GetStepHashtags(Gherkin.Ast.Step step) => AutoTagsConfig.Transformation.HashtagsFor(step);
 }

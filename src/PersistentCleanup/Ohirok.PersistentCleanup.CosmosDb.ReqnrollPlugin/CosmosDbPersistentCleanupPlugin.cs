@@ -4,14 +4,13 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(CosmosDbPersistentCleanupPlugin))]
 
-namespace Ohirok.PersistentCleanup.CosmosDb.ReqnrollPlugin
+namespace Ohirok.PersistentCleanup.CosmosDb.ReqnrollPlugin;
+
+public sealed class CosmosDbPersistentCleanupPlugin : IRuntimePlugin
 {
-    public sealed class CosmosDbPersistentCleanupPlugin : IRuntimePlugin
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
-        {
-            PersistentCleanupBootstrap.Setup<CosmosDbCleanupConfig>(e,
-                cfg => new CosmosDbCleanupStorage(cfg.ConnectionString, cfg.DatabaseId, cfg.ContainerId));
-        }
+        PersistentCleanupBootstrap.Setup<CosmosDbCleanupConfig>(runtimePluginEvents,
+            cfg => new CosmosDbCleanupStorage(cfg.ConnectionString, cfg.DatabaseId, cfg.ContainerId));
     }
 }

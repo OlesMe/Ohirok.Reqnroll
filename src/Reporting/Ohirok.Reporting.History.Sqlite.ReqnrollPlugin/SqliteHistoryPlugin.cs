@@ -4,14 +4,13 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(SqliteHistoryPlugin))]
 
-namespace Ohirok.Reporting.History.Sqlite.ReqnrollPlugin
+namespace Ohirok.Reporting.History.Sqlite.ReqnrollPlugin;
+
+public sealed class SqliteHistoryPlugin : IRuntimePlugin
 {
-    public sealed class SqliteHistoryPlugin : IRuntimePlugin
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
-        {
-            ReportHistoryBootstrap.Setup<SqliteHistoryConfig>(e,
-                cfg => new SqliteHistoryStorage(cfg.DbPath, cfg.AutoCreateDb));
-        }
+        ReportHistoryBootstrap.Setup<SqliteHistoryConfig>(runtimePluginEvents,
+            cfg => new SqliteHistoryStorage(cfg.DbPath, cfg.AutoCreateDb));
     }
 }

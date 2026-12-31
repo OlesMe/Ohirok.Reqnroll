@@ -1,28 +1,28 @@
 ﻿using Microsoft.Data.Sqlite;
 using PersistentCleanupSqliteNUnitTests.Bindings;
 
-namespace PersistentCleanupSqliteNUnitTests.Support
+namespace PersistentCleanupSqliteNUnitTests.Support;
+
+[Binding]
+public static class ParallelHooks
 {
-    [Binding]
-    public static class ParallelHooks
+    // Static lock for database initialization (one-time setup)
+    private static readonly Lock DbInitLock = new Lock();
+    private static bool _dbInitialized = false;
+
+    [BeforeTestRun(Order = 1)]
+    public static async Task BeforeTestRun()
     {
-        // Static lock for database initialization (one-time setup)
-        private static readonly object DbInitLock = new object();
-        private static bool _dbInitialized = false;
-
-        [BeforeTestRun(Order = 1)]
-        public static async Task BeforeTestRun()
+        lock (DbInitLock)
         {
-            lock (DbInitLock)
+            if (!_dbInitialized)
             {
-                if (!_dbInitialized)
-                {
-                    // Ensure database and tables exist
-                    var dbPath = "parallel-test-cleanup.db";
-                    using var connection = new SqliteConnection($"Data Source={dbPath}");
-                    connection.Open();
+                // Ensure database and tables exist
+                var dbPath = "parallel-test-cleanup.db";
+                using var connection = new SqliteConnection($"Data Source={dbPath}");
+                connection.Open();
 
-                    var createTableSql = @"
+                var createTableSql = @"
                         CREATE TABLE IF NOT EXISTS CleanupRecords (
                             Id INTEGER PRIMARY KEY AUTOINCREMENT,
                             TypeName TEXT NOT NULL,
@@ -49,62 +49,61 @@ namespace PersistentCleanupSqliteNUnitTests.Support
                             ON CleanupRecords([Order], CreatedAt);
                     ";
 
-                    new SqliteCommand(createTableSql, connection).ExecuteNonQuery();
-                    _dbInitialized = true;
-                }
+                new SqliteCommand(createTableSql, connection).ExecuteNonQuery();
+                _dbInitialized = true;
             }
         }
+    }
 
-        [BeforeScenario(Order = 1)]
-        public static void BeforeScenario(ScenarioContext scenarioContext)
+    [BeforeScenario(Order = 1)]
+    public static void BeforeScenario(ScenarioContext scenarioContext)
+    {
+        TestCleanups.Reset();
+
+        // Store scenario start time for potential cleanup of old records
+        scenarioContext["StartTime"] = DateTime.UtcNow;
+    }
+
+    [AfterScenario(Order = 999)]
+    public static void AfterScenario(ScenarioContext scenarioContext)
+    {
+        TestCleanups.Reset();
+
+        // Note: We do NOT clear the database here due to parallel execution
+        // Instead, we rely on scenario-specific identifiers for isolation
+        // Old test data can be cleaned up with a maintenance task if needed
+    }
+
+    [AfterTestRun(Order = 999)]
+    public static async Task AfterTestRun()
+    {
+        // Optional: Clean up very old test records (e.g., > 1 hour old)
+        // This prevents the database from growing indefinitely in development
+        var dbPath = "parallel-test-cleanup.db";
+
+        try
         {
-            TestCleanups.Reset();
+            using var connection = new SqliteConnection($"Data Source={dbPath}");
+            await connection.OpenAsync();
 
-            // Store scenario start time for potential cleanup of old records
-            scenarioContext["StartTime"] = DateTime.UtcNow;
-        }
-
-        [AfterScenario(Order = 999)]
-        public static void AfterScenario(ScenarioContext scenarioContext)
-        {
-            TestCleanups.Reset();
-
-            // Note: We do NOT clear the database here due to parallel execution
-            // Instead, we rely on scenario-specific identifiers for isolation
-            // Old test data can be cleaned up with a maintenance task if needed
-        }
-
-        [AfterTestRun(Order = 999)]
-        public static async Task AfterTestRun()
-        {
-            // Optional: Clean up very old test records (e.g., > 1 hour old)
-            // This prevents the database from growing indefinitely in development
-            var dbPath = "parallel-test-cleanup.db";
-
-            try
-            {
-                using var connection = new SqliteConnection($"Data Source={dbPath}");
-                await connection.OpenAsync();
-
-                var cutoffTime = DateTime.UtcNow.AddHours(-1).ToString("O");
-                var cleanupSql = @"
+            var cutoffTime = DateTime.UtcNow.AddHours(-1).ToString("O");
+            var cleanupSql = @"
                     DELETE FROM CleanupRecords 
                     WHERE CreatedAt < @Cutoff
                 ";
 
-                using var command = new SqliteCommand(cleanupSql, connection);
-                command.Parameters.AddWithValue("@Cutoff", cutoffTime);
+            using var command = new SqliteCommand(cleanupSql, connection);
+            command.Parameters.AddWithValue("@Cutoff", cutoffTime);
 
-                var deleted = await command.ExecuteNonQueryAsync();
-                if (deleted > 0)
-                {
-                    Console.WriteLine($"Cleaned up {deleted} old test records");
-                }
-            }
-            catch
+            var deleted = await command.ExecuteNonQueryAsync();
+            if (deleted > 0)
             {
-                // Ignore cleanup errors
+                Console.WriteLine($"Cleaned up {deleted} old test records");
             }
+        }
+        catch
+        {
+            // Ignore cleanup errors
         }
     }
 }

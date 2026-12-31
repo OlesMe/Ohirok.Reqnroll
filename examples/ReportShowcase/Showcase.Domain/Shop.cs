@@ -40,6 +40,18 @@ public static class Catalog
                               || p.Category.Contains(text, StringComparison.OrdinalIgnoreCase))];
 }
 
+public static class OrderHistory
+{
+    public const int PageSize = 10;
+
+    public static async Task<int> OpenAsync()
+    {
+        // Build 5 lost the paging of the query.
+        await Task.Delay(ShowcaseBuild.Number >= 5 ? 1800 : 40);
+        return PageSize;
+    }
+}
+
 public sealed record OrderLine(Product Product, int Quantity)
 {
     public decimal Total => Product.Price * Quantity;

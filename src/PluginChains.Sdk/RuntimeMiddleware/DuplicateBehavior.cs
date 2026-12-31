@@ -1,10 +1,9 @@
-﻿namespace Ohirok.RuntimeMiddleware
+﻿namespace Ohirok.RuntimeMiddleware;
+
+public enum DuplicateBehavior
 {
-    public enum DuplicateBehavior
-    {
-        Replace,
-        Allow,
-        Throw,
-        Ignore
-    }
+    Replace,
+    Allow,
+    Throw,
+    Ignore
 }

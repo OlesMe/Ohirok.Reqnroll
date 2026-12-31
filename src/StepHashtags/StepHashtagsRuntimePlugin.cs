@@ -1,5 +1,4 @@
 using Ohirok.CustomBindings;
-using Ohirok.PluginChains.Common;
 using Ohirok.RuntimeMiddleware;
 using Reqnroll;
 using Reqnroll.Bindings;
@@ -9,54 +8,53 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(Ohirok.StepHashtags.ReqnrollPlugin.StepHashtagsRuntimePlugin))]
 
-namespace Ohirok.StepHashtags.ReqnrollPlugin
+namespace Ohirok.StepHashtags.ReqnrollPlugin;
+
+public sealed class StepHashtagsRuntimePlugin : IRuntimePlugin
 {
-    public sealed class StepHashtagsRuntimePlugin : IRuntimePlugin
+    public void Initialize(
+        RuntimePluginEvents runtimePluginEvents,
+        RuntimePluginParameters runtimePluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(
-            RuntimePluginEvents runtimePluginEvents,
-            RuntimePluginParameters runtimePluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
+        CustomBindingsBootstrap.Setup(runtimePluginEvents);
+
+        runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
         {
-            CustomBindingsBootstrap.Setup(runtimePluginEvents);
+            if (StepHashtagsConfig.Enabled)
+                args.ObjectContainer.RegisterChainLink<IAsyncBindingInvoker, BindingInvoker, StepHashtagBindingInvoker>(order: -3000);
 
-            runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
+            // Report output needs no plumbing here: per-step hashtags are fully static (derivable from the
+            // .feature file's own comments), so the report formatter derives them itself via
+            // StaticHashtagAssociator instead of round-tripping them through runtime output. Only the
+            // StdOut echo - a genuinely runtime, console-visible convenience - remains here.
+            var wantsStdOut = StepHashtagsConfig.Output == HashtagsOutput.StdOut;
+            if (!wantsStdOut) return;
+
+            // Writing must happen from here (a StepStartedEvent handler), not from StepExecutionContext.Set() -
+            // Set() runs before testRunner.Given/When/Then(...) is called, i.e. before Reqnroll's formatter
+            // pipeline has pushed a step tracker for this step; any output written that early is silently lost.
+            var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
+            // A handler and not an asynchronous listener: listeners come first, and Reqnroll's own one, which opens the step,
+            // may be after ours. The text is published before the handler returns.
+            eventPublisher.AddHandler<StepStartedEvent>(evt =>
             {
-                if (StepHashtagsConfig.Enabled)
-                    args.ObjectContainer.RegisterChainLink<IAsyncBindingInvoker, BindingInvoker, StepHashtagBindingInvoker>(order: -3000);
+                var hashtags = ((ScenarioContext)evt.ScenarioContext).GetStepHashtags();
+                if (!hashtags.Any()) return;
 
-                // Report output needs no plumbing here: per-step hashtags are fully static (derivable from the
-                // .feature file's own comments), so the report formatter derives them itself via
-                // StaticHashtagAssociator instead of round-tripping them through runtime output. Only the
-                // StdOut echo - a genuinely runtime, console-visible convenience - remains here.
-                var wantsStdOut = StepHashtagsConfig.Output == HashtagsOutput.StdOut;
-                if (!wantsStdOut) return;
-
-                // Writing must happen from here (a StepStartedEvent handler), not from StepExecutionContext.Set() -
-                // Set() runs before testRunner.Given/When/Then(...) is called, i.e. before Reqnroll's formatter
-                // pipeline has pushed a step tracker for this step; any output written that early is silently lost.
-                var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
-                // A handler and not an asynchronous listener: listeners come first, and Reqnroll's own one, which opens the step,
-                // may be after ours. The text is published before the handler returns.
-                eventPublisher.AddHandler<StepStartedEvent>(evt =>
-                {
-                    var hashtags = ((ScenarioContext)evt.ScenarioContext).GetStepHashtags();
-                    if (!hashtags.Any()) return;
-
-                    var hashtagsText = string.Join(" ", hashtags.Select(static h => $"#{h}"));
-                    eventPublisher.PublishEventAsync(new OutputAddedEvent(
-                        hashtagsText,
-                        evt.FeatureContext.FeatureInfo,
-                        evt.ScenarioContext.ScenarioInfo)).GetAwaiter().GetResult();
-                });
-            };
-            runtimePluginEvents.CustomizeScenarioDependencies += (_, args) =>
-            {
-                if (!StepHashtagsConfig.Enabled) return;
-                args.ObjectContainer.RegisterFactoryAs<StepExecutionContext>(
-                    c => new StepExecutionContext(c.Resolve<ScenarioContext>())
-                );
-            };
-        }
+                var hashtagsText = string.Join(" ", hashtags.Select(static h => $"#{h}"));
+                eventPublisher.PublishEventAsync(new OutputAddedEvent(
+                    hashtagsText,
+                    evt.FeatureContext.FeatureInfo,
+                    evt.ScenarioContext.ScenarioInfo)).GetAwaiter().GetResult();
+            });
+        };
+        runtimePluginEvents.CustomizeScenarioDependencies += (_, args) =>
+        {
+            if (!StepHashtagsConfig.Enabled) return;
+            args.ObjectContainer.RegisterFactoryAs<StepExecutionContext>(
+                c => new StepExecutionContext(c.Resolve<ScenarioContext>())
+            );
+        };
     }
 }

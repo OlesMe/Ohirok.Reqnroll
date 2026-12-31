@@ -49,7 +49,7 @@ public class AutoTagsTransformationTests
 
         var scenario = (Scenario)For("@MockServer", "^the mock server").Transform(document).ReqnrollFeature.Children.Single();
 
-        Assert.That(scenario.Tags.Select(t => t.Name), Is.EqualTo(new[] { "@MockServer" }));
+        Assert.That(scenario.Tags.Select(t => t.Name), Is.EqualTo(["@MockServer"]));
     }
 
     [Test]
@@ -61,7 +61,7 @@ public class AutoTagsTransformationTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(transformation.HashtagsFor(steps[1]), Is.EqualTo(new[] { "retry:2" }));
+            Assert.That(transformation.HashtagsFor(steps[1]), Is.EqualTo(["retry:2"]));
             Assert.That(transformation.HashtagsFor(steps[0]), Is.Empty);
             Assert.That(transformation.Transform(document), Is.SameAs(document), "hashtags do not change the document");
         });

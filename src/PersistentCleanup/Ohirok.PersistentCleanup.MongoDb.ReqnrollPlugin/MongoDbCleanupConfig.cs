@@ -1,9 +1,8 @@
-﻿namespace Ohirok.PersistentCleanup.MongoDb.ReqnrollPlugin
+﻿namespace Ohirok.PersistentCleanup.MongoDb.ReqnrollPlugin;
+
+public sealed class MongoDbCleanupConfig : CleanupConfigBase
 {
-    public sealed class MongoDbCleanupConfig : CleanupConfigBase
-    {
-        public string ConnectionString { get; set; } = string.Empty;
-        public string DatabaseName { get; set; } = "CleanupDb";
-        public string CollectionName { get; set; } = "CleanupRecords";
-    }
+    public string ConnectionString { get; set; } = string.Empty;
+    public string DatabaseName { get; set; } = "CleanupDb";
+    public string CollectionName { get; set; } = "CleanupRecords";
 }

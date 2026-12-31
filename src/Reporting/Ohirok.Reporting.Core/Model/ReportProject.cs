@@ -1,7 +1,6 @@
-namespace Ohirok.Reporting.Model
+namespace Ohirok.Reporting.Model;
+
+public class ReportProject
 {
-    public class ReportProject
-    {
-        public List<ReportRun> Runs { get; set; } = [];
-    }
+    public List<ReportRun> Runs { get; set; } = [];
 }

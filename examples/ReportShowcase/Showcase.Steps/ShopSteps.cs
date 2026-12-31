@@ -39,6 +39,14 @@ public sealed class CatalogSteps(ShopContext shop)
 
     [Then("the product page of {string} recommends other products only")]
     public void RecommendsOthers(string sku) => Recommendations.For(sku).ShouldNotContain(sku);
+
+    private int _ordersShown;
+
+    [When("the customer opens the order history")]
+    public async Task OpenOrderHistory() => _ordersShown = await OrderHistory.OpenAsync();
+
+    [Then("the order history shows {int} orders")]
+    public void OrdersShown(int count) => _ordersShown.ShouldBe(count);
 }
 
 [Binding]

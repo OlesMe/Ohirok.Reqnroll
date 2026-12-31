@@ -4,14 +4,13 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(MongoDbReportHistoryPlugin))]
 
-namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin
+namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin;
+
+public sealed class MongoDbReportHistoryPlugin : IRuntimePlugin
 {
-    public sealed class MongoDbReportHistoryPlugin : IRuntimePlugin
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
-        {
-            ReportHistoryBootstrap.Setup<MongoDbHistoryConfig>(e,
-                cfg => new MongoDbHistoryStorage(cfg.ConnectionString, cfg.DatabaseName, cfg.CollectionName));
-        }
+        ReportHistoryBootstrap.Setup<MongoDbHistoryConfig>(runtimePluginEvents,
+            cfg => new MongoDbHistoryStorage(cfg.ConnectionString, cfg.DatabaseName, cfg.CollectionName));
     }
 }

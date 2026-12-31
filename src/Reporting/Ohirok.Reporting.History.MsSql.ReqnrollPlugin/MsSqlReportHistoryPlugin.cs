@@ -4,14 +4,13 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(MsSqlReportHistoryPlugin))]
 
-namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin
+namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin;
+
+public sealed class MsSqlReportHistoryPlugin : IRuntimePlugin
 {
-    public sealed class MsSqlReportHistoryPlugin : IRuntimePlugin
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
-        {
-            ReportHistoryBootstrap.Setup<MsSqlHistoryConfig>(e,
-                cfg => new MsSqlHistoryStorage(cfg.ConnectionString, cfg.AutoCreateDb));
-        }
+        ReportHistoryBootstrap.Setup<MsSqlHistoryConfig>(runtimePluginEvents,
+            cfg => new MsSqlHistoryStorage(cfg.ConnectionString, cfg.AutoCreateDb));
     }
 }

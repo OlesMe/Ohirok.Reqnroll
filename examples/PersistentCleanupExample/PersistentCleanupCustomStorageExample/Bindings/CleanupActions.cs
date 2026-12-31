@@ -1,11 +1,10 @@
 using Ohirok.PersistentCleanup;
 
-namespace PersistentCleanupCustomStorageExample.Bindings
+namespace PersistentCleanupCustomStorageExample.Bindings;
+
+[Binding]
+public class CleanupActions
 {
-    [Binding]
-    public class CleanupActions
-    {
-        [Cleanup("DeleteTempUser")]
-        public void DeleteTempUser(string userId) { }
-    }
+    [Cleanup("DeleteTempUser")]
+    public void DeleteTempUser(string userId) { }
 }

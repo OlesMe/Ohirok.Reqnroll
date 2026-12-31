@@ -2,7 +2,7 @@
 Feature: Behaviour across builds
   These scenarios run against services that change between builds, the way real dependencies and real
   regressions do - so the history strip and the analytics show every health state: stable, flaky, regressed,
-  fixed and broken. Run the showcase script to get five builds of history.
+  slower, fixed and broken. Run the showcase script to get five builds of history.
 
   Scenario: Stable - the product page loads its price
     Given the cart contains 1 x TEA-001
@@ -19,6 +19,11 @@ Feature: Behaviour across builds
     When the customer reserves 20 x CUP-010
     Then 5 x CUP-010 remain in stock
     And reserving 10 x CUP-010 is refused
+
+  # Build 5 reads the whole order history to show one page of it.
+  Scenario: Slower - the order history opens
+    When the customer opens the order history
+    Then the order history shows 10 orders
 
   # Fixed in build 3: before that the product recommended itself.
   Scenario: Fixed - recommendations never suggest the product itself

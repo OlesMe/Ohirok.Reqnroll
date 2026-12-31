@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- Shared by every SharedContexts runner project (NUnit, MSTest, xUnit v3, TUnit) and their .Negative twins. -->
+  <Import Project="..\Ohirok.RunnerSuite.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="$(OhirokRepoRootDir)src\SharedContexts\Ohirok.SharedContexts.ReqnrollPlugin.csproj" />
+    <ReqnrollGeneratorPlugins Include="$(OhirokRepoRootDir)src\SharedContexts\bin\$(Configuration)\netstandard2.0\Ohirok.SharedContexts.ReqnrollPlugin.dll" />
+    <!-- Steps of a #once Background that are retried or run at once. -->
+    <ProjectReference Include="$(OhirokRepoRootDir)src\Retry\Ohirok.Retry.ReqnrollPlugin.csproj" />
+    <ReqnrollGeneratorPlugins Include="$(OhirokRepoRootDir)src\Retry\bin\$(Configuration)\netstandard2.0\Ohirok.Retry.ReqnrollPlugin.dll" />
+    <ProjectReference Include="$(OhirokRepoRootDir)src\Parallel\Ohirok.Parallel.ReqnrollPlugin.csproj" />
+    <ReqnrollGeneratorPlugins Include="$(OhirokRepoRootDir)src\Parallel\bin\$(Configuration)\netstandard2.0\Ohirok.Parallel.ReqnrollPlugin.dll" />
+  </ItemGroup>
+
+</Project>

@@ -85,12 +85,14 @@
   <Folder Name="/src/">
     <Project Path="src/AutoTags/Ohirok.AutoTags.ReqnrollPlugin.csproj" />
     <Project Path="src/HookFailure/Ohirok.HookFailure.ReqnrollPlugin.csproj" />
+    <Project Path="src/SharedContexts/Ohirok.SharedContexts.ReqnrollPlugin.csproj" />
     <Project Path="src/Ignore/Ohirok.Ignore.ReqnrollPlugin.csproj" />
     <Project Path="src/Parallel/Ohirok.Parallel.ReqnrollPlugin.csproj" />
     <Project Path="src/OpenTelemetry/Ohirok.OpenTelemetry.ReqnrollPlugin.csproj" />
     <Project Path="src/PluginChains.Sdk/Ohirok.Reqnroll.PluginChains.Sdk.csproj" />
     <Project Path="src/Repeat/Ohirok.Repeat.ReqnrollPlugin.csproj" />
     <Project Path="src/Retry/Ohirok.Retry.ReqnrollPlugin.csproj" />
+    <Project Path="src/Secrets/Ohirok.Secrets.ReqnrollPlugin.csproj" />
     <Project Path="src/SoftAssert/Ohirok.SoftAssert.ReqnrollPlugin.csproj" />
     <Project Path="src/Variants/Ohirok.Variants.ReqnrollPlugin.csproj" />
     <Project Path="src/StepHashtags/Ohirok.StepHashtags.ReqnrollPlugin.csproj" />
@@ -159,6 +161,18 @@
     <Project Path="tests/HookFailureTests/HookFailureXunitTests/HookFailureXunitTests.csproj" />
     <Project Path="tests/HookFailureTests/HookFailureXunitTests.Negative/HookFailureXunitTests.Negative.csproj" />
   </Folder>
+  <Folder Name="/tests/SharedContextsTests/">
+    <File Path="tests/SharedContextsTests/SharedContextsTests.Runner.props" />
+    <File Path="tests/SharedContextsTests/expected-failures.json" />
+    <Project Path="tests/SharedContextsTests/SharedContextsMsTestTests/SharedContextsMsTestTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsMsTestTests.Negative/SharedContextsMsTestTests.Negative.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsNUnitTests/SharedContextsNUnitTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsNUnitTests.Negative/SharedContextsNUnitTests.Negative.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsTUnitTests/SharedContextsTUnitTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsTUnitTests.Negative/SharedContextsTUnitTests.Negative.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsXunitTests/SharedContextsXunitTests.csproj" />
+    <Project Path="tests/SharedContextsTests/SharedContextsXunitTests.Negative/SharedContextsXunitTests.Negative.csproj" />
+  </Folder>
   <Folder Name="/tests/OpenTelemetryTests/">
     <File Path="tests/OpenTelemetryTests/OpenTelemetryTests.Runner.props" />
     <Project Path="tests/OpenTelemetryTests/OpenTelemetryMsTestTests/OpenTelemetryMsTestTests.csproj" />
@@ -206,6 +220,17 @@
     <Project Path="tests/RetryTests/RetryTests.Shared/RetryTests.Shared.csproj" />
     <Project Path="tests/RetryTests/RetryXunitTests.Negative/RetryXunitTests.Negative.csproj" />
     <Project Path="tests/RetryTests/RetryXunitTests/RetryXunitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/SecretsTests/">
+    <File Path="tests/SecretsTests/SecretsTests.Runner.props" />
+    <File Path="tests/SecretsTests/expected-failures.json" />
+    <Project Path="tests/SecretsTests/SecretsMsTestTests.Negative/SecretsMsTestTests.Negative.csproj" />
+    <Project Path="tests/SecretsTests/SecretsNUnitTests.Negative/SecretsNUnitTests.Negative.csproj" />
+    <Project Path="tests/SecretsTests/SecretsTUnitTests.Negative/SecretsTUnitTests.Negative.csproj" />
+    <Project Path="tests/SecretsTests/SecretsXunitTests.Negative/SecretsXunitTests.Negative.csproj" />
+  </Folder>
+  <Folder Name="/tests/SecretsUnitTests/">
+    <Project Path="tests/SecretsUnitTests/SecretsNUnitTests/SecretsNUnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/SoftAssertTests/">
     <File Path="tests/SoftAssertTests/SoftAssertTests.Runner.props" />

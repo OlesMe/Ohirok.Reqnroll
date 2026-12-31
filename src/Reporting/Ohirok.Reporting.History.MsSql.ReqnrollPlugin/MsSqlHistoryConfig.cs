@@ -1,7 +1,6 @@
-namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin
+namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin;
+
+internal sealed class MsSqlHistoryConfig : ReportHistoryConfigBase
 {
-    internal sealed class MsSqlHistoryConfig : ReportHistoryConfigBase
-    {
-        public string ConnectionString { get; set; } = string.Empty;
-    }
+    public string ConnectionString { get; set; } = string.Empty;
 }

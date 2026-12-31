@@ -7,22 +7,21 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(Ohirok.HookFailure.HookFailureRuntimePlugin))]
 
-namespace Ohirok.HookFailure
-{
-    /// <summary>A binding-invoker chain link on every test thread, and discovery of the <see cref="OnHookFailureAttribute"/> hooks.</summary>
-    public sealed class HookFailureRuntimePlugin : IRuntimePlugin
-    {
-        public void Initialize(
-            RuntimePluginEvents runtimePluginEvents,
-            RuntimePluginParameters runtimePluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
-        {
-            PluginConfigProvider.Initialize(runtimePluginEvents);
-            CustomBindingsBootstrap.Setup(runtimePluginEvents);
+namespace Ohirok.HookFailure;
 
-            runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
-                args.ObjectContainer.RegisterChainLink<IAsyncBindingInvoker, BindingInvoker, HookFailureBindingInvoker>(
-                    order: HookFailureConfig.Section.BindingInvokerOrder);
-        }
+/// <summary>A binding-invoker chain link on every test thread, and discovery of the <see cref="OnHookFailureAttribute"/> hooks.</summary>
+public sealed class HookFailureRuntimePlugin : IRuntimePlugin
+{
+    public void Initialize(
+        RuntimePluginEvents runtimePluginEvents,
+        RuntimePluginParameters runtimePluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
+    {
+        PluginConfigProvider.Initialize(runtimePluginEvents);
+        CustomBindingsBootstrap.Setup(runtimePluginEvents);
+
+        runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
+            args.ObjectContainer.RegisterChainLink<IAsyncBindingInvoker, BindingInvoker, HookFailureBindingInvoker>(
+                order: HookFailureConfig.Section.BindingInvokerOrder);
     }
 }

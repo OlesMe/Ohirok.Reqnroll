@@ -10,7 +10,7 @@ Part of [Ohirok Project](https://github.com/olesme/Ohirok.Reqnroll/blob/main/REA
 dotnet add package Ohirok.Variants.ReqnrollPlugin
 ```
 
-Then name the tags that mark variants in `reqnroll.json`. Nothing is expanded until a key is configured, so other `name:value` tags (`@issue:123`) are never touched:
+Then name the tags that mark variants in `reqnroll.json`. No tag is expanded until its key is configured, so other `name:value` tags (`@issue:123`) are never touched:
 
 ```json
 {
@@ -100,9 +100,60 @@ For each key the most specific level wins: a scenario's own `@Browser:` tags rep
 
 A variant tag needs a value: `@Browser:` fails the build with the file and line.
 
+### A table of variants
+
+Values that belong together, such as a device and its screen, go into an Examples table tagged `@variants`. Each row is one
+variant, and the rows multiply the other examples and the variant tags:
+
+```gherkin
+@Browser:Chrome @Browser:Safari
+Scenario Outline: Search for <query>
+  Given a <Device> with <Browser> in <Locale>
+  ...
+
+  Examples:
+    | query      |
+    | headphones |
+    | keyboard   |
+
+  @variants
+  Examples:
+    | Device | Locale |
+    | phone  | uk-UA  |
+    | tablet | de-DE  |
+```
+
+Two queries, two browsers and two rows of variants are eight tests. The columns need no configured key. When a column is a
+configured key, its values replace the tags of that key, and each test gets the tag (`@Device:phone`), unless the value has a
+space. Other tags of the table go to its tests. A column that is also in the other examples, or in two tables of variants, fails the build.
+
+### Combinations to leave out
+
+An Examples table tagged `@excluding` lists what does not exist. Its columns are any columns of the scenario: variants and
+examples.
+
+```gherkin
+  @excluding
+  Examples:
+    | Browser | Device |
+    | Safari  | tablet |
+```
+
+A column or a value that the scenario does not have fails the build, because a misspelt exclusion would leave out nothing.
+
+### Every pair instead of all combinations
+
+Three browsers, three systems, three locales and three roles are 81 tests. Most defects need one value or two together, so
+`@pairwise` on the scenario, its rule or the feature runs a smaller set in which every pair of values still occurs, here 12 tests.
+A row of a table of variants counts as one value, so its values stay together. Each row of the other examples runs with the
+whole set, and exclusions are respected. The choice depends only on the feature file, so every build has the same tests; a new
+value can change which combinations are chosen. With fewer than three things to combine, the set is all combinations.
+
+These tables are ordinary Gherkin, so other tools open the file, but they show `@variants` and `@excluding` as ordinary examples.
+
 ## How it works
 
-The plugin rewrites the parsed feature before anything is generated: a tagged scenario becomes a Scenario Outline with one Examples block per variant. Reqnroll then generates it through its own Scenario Outline support, so the tests are ordinary row tests on every runner, and the Cucumber messages (Gherkin document, pickles) are built from the same rewritten feature as the code. The `.feature` file itself is not changed.
+The plugin rewrites the parsed feature before anything is generated: a scenario with variants becomes a Scenario Outline with one Examples block per combination. Reqnroll then generates it through its own Scenario Outline support, so the tests are ordinary row tests on every runner, and the Cucumber messages (Gherkin document, pickles) are built from the same rewritten feature as the code. The `.feature` file itself is not changed.
 
 This uses the SDK's document hook (`GenerationInterceptor.TransformDocument`), so it combines with other plugins built on the SDK, and with Reqnroll.ExternalData: a `@DataSource` scenario's rows are multiplied by the variants too (covered by `tests/CompatibilityTests/ExternalDataVariantsNUnitTests`).
 
@@ -114,6 +165,9 @@ This uses the SDK's document hook (`GenerationInterceptor.TransformDocument`), s
 {
   "variants": {
     "keys": [ "Browser", "OS" ],
+    "tableTag": "variants",
+    "pairwiseTag": "pairwise",
+    "excludingTag": "excluding",
     "generationInterceptorOrder": 1000
   }
 }
@@ -122,6 +176,9 @@ This uses the SDK's document hook (`GenerationInterceptor.TransformDocument`), s
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `keys` | none | Tag names that mark variants. Matched without regard to case; the generated column uses the spelling from this list. |
+| `tableTag` | `variants` | The tag of an Examples table whose rows are variants. |
+| `pairwiseTag` | `pairwise` | The tag that runs every pair of variants instead of all combinations. |
+| `excludingTag` | `excluding` | The tag of an Examples table whose rows are combinations to leave out. An empty value switches a tag off. |
 | `generationInterceptorOrder` | `1000` | Order among the document hooks of other SDK plugins (ascending, each sees the previous one's result). |
 
 ## Coming from VariantsPlugin

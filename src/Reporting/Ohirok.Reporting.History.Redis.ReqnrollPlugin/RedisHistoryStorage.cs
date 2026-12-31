@@ -1,142 +1,170 @@
 using System.Text.Json;
 using StackExchange.Redis;
 
-namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
+namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin;
+
+public sealed class RedisHistoryStorage : IReportHistoryStorage, IDisposable
 {
-    public sealed class RedisHistoryStorage : IReportHistoryStorage, IDisposable
+    private readonly ConnectionMultiplexer _redis;
+    private readonly IDatabase _db;
+    private readonly string _runsKey;
+        private readonly string _lockKey;
+
+    public RedisHistoryStorage(string connectionString, string keyPrefix = "reporthistory:", int database = 0)
     {
-        private readonly ConnectionMultiplexer _redis;
-        private readonly IDatabase _db;
-        private readonly string _runsKey;
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("Connection string cannot be empty", nameof(connectionString));
 
-        public RedisHistoryStorage(string connectionString, string keyPrefix = "reporthistory:", int database = 0)
-        {
-            if (string.IsNullOrWhiteSpace(connectionString))
-                throw new ArgumentException("Connection string cannot be empty", nameof(connectionString));
+        _redis = ConnectionMultiplexer.Connect(connectionString);
+        _db = _redis.GetDatabase(database);
+        _runsKey = $"{keyPrefix}runs";
+            _lockKey = $"{keyPrefix}lock";
+    }
 
-            _redis = ConnectionMultiplexer.Connect(connectionString);
-            _db = _redis.GetDatabase(database);
-            _runsKey = $"{keyPrefix}runs";
-        }
+    public Task InitializeAsync(CancellationToken ct = default)
+    {
+        // No schema to create in Redis; sorted-set members are self-describing.
+        return Task.CompletedTask;
+    }
 
-        public Task InitializeAsync(CancellationToken ct = default)
-        {
-            // No schema to create in Redis; sorted-set members are self-describing.
-            return Task.CompletedTask;
-        }
-
-        /// <summary>Upserts by RunId (Option A): when <paramref name="snapshot"/>.RunId is
-        /// non-null and an existing sorted-set member has the same RunId, the two are merged (see
-        /// <see cref="ReportHistorySnapshotMerger"/>); the old member is removed and the merged member
-        /// is added back under the merged (= existing) RunAt's score. Redis sorted sets have no
-        /// secondary index, so finding the match requires scanning every member - acceptable here
-        /// because it only runs once per formatter-process save, not per read (<see
-        /// cref="GetRecentRunsAsync"/> stays a cheap bounded-rank range read).</summary>
-        public async Task SaveRunAsync(ReportHistoryRunSnapshot snapshot, CancellationToken ct = default)
-        {
-            RedisValue? existingMember = null;
-            ReportHistoryRunSnapshot? existingSnapshot = null;
-
-            if (snapshot.RunId != null)
+    /// <summary>Upserts by RunId (Option A): when <paramref name="snapshot"/>.RunId is
+    /// non-null and an existing sorted-set member has the same RunId, the two are merged (see
+    /// <see cref="ReportHistorySnapshotMerger"/>); the old member is removed and the merged member
+    /// is added back under the merged (= existing) RunAt's score. Redis sorted sets have no
+    /// secondary index, so finding the match requires scanning every member - acceptable here
+    /// because it only runs once per formatter-process save, not per read (<see
+    /// cref="GetRecentRunsAsync"/> stays a cheap bounded-rank range read).</summary>
+    public async Task SaveRunAsync(ReportHistoryRunSnapshot snapshot, CancellationToken ct = default)
+    {
+            // Jobs of one pipeline save their part of the same run at the same time. The lock ends by itself when its
+            // owner dies.
+            var owner = Guid.NewGuid().ToString("N");
+            var giveUp = DateTime.UtcNow.AddSeconds(30);
+            while (!await _db.LockTakeAsync(_lockKey, owner, TimeSpan.FromSeconds(30)))
             {
-                var allMembers = await _db.SortedSetRangeByRankAsync(_runsKey);
-                foreach (var member in allMembers)
+                if (DateTime.UtcNow > giveUp)
+                    throw new TimeoutException("Other writers kept the report history locked for 30 seconds.");
+                await Task.Delay(50, ct);
+            }
+
+            try
+            {
+                await SaveLockedAsync(snapshot);
+            }
+            finally
+            {
+                await _db.LockReleaseAsync(_lockKey, owner);
+            }
+        }
+
+        private async Task SaveLockedAsync(ReportHistoryRunSnapshot snapshot)
+        {
+        RedisValue? existingMember = null;
+        ReportHistoryRunSnapshot? existingSnapshot = null;
+
+        if (snapshot.RunId != null)
+        {
+            var allMembers = await _db.SortedSetRangeByRankAsync(_runsKey);
+            foreach (var member in allMembers)
+            {
+                var candidate = JsonSerializer.Deserialize<RedisHistoryRun>(member.ToString());
+                if (candidate != null && candidate.RunId == snapshot.RunId)
                 {
-                    var candidate = JsonSerializer.Deserialize<RedisHistoryRun>(member.ToString());
-                    if (candidate.RunId == snapshot.RunId)
-                    {
-                        existingMember = member;
-                        existingSnapshot = FromRedisRun(candidate);
-                        break;
-                    }
+                    existingMember = member;
+                    existingSnapshot = FromRedisRun(candidate);
+                    break;
                 }
             }
-
-            var merged = existingSnapshot != null
-                ? ReportHistorySnapshotMerger.Merge(existingSnapshot, snapshot)
-                : snapshot;
-
-            var payload = ToRedisRun(merged);
-            var json = JsonSerializer.Serialize(payload);
-
-            if (existingMember != null)
-            {
-                var batch = _db.CreateBatch();
-                var removeTask = batch.SortedSetRemoveAsync(_runsKey, existingMember.Value);
-                var addTask = batch.SortedSetAddAsync(_runsKey, json, merged.RunAt.UtcDateTime.Ticks);
-                batch.Execute();
-                await Task.WhenAll(removeTask, addTask);
-            }
-            else
-            {
-                await _db.SortedSetAddAsync(_runsKey, json, merged.RunAt.UtcDateTime.Ticks);
-            }
         }
 
-        private static RedisHistoryRun ToRedisRun(ReportHistoryRunSnapshot snapshot)
+        var merged = existingSnapshot != null
+            ? ReportHistorySnapshotMerger.Merge(existingSnapshot, snapshot)
+            : snapshot;
+
+        var payload = ToRedisRun(merged);
+        var json = JsonSerializer.Serialize(payload);
+
+        if (existingMember != null)
         {
-            return new RedisHistoryRun
-            {
-                RunAt = snapshot.RunAt.UtcDateTime.ToString("o"),
-                RunId = snapshot.RunId,
-                RunUrl = snapshot.RunUrl,
-                Scenarios = [.. snapshot.Scenarios.Select(s => new RedisHistoryScenarioOutcome
-                {
-                    ScenarioKey = s.ScenarioKey,
-                    ScenarioName = s.ScenarioName,
-                    Outcome = (int)s.Outcome
-                })]
-            };
+            var batch = _db.CreateBatch();
+            var removeTask = batch.SortedSetRemoveAsync(_runsKey, existingMember.Value);
+            var addTask = batch.SortedSetAddAsync(_runsKey, json, merged.RunAt.UtcDateTime.Ticks);
+            batch.Execute();
+            await Task.WhenAll(removeTask, addTask);
         }
-
-        private static ReportHistoryRunSnapshot FromRedisRun(RedisHistoryRun payload)
+        else
         {
-            return new ReportHistoryRunSnapshot
-            {
-                RunAt = DateTimeOffset.Parse(payload.RunAt, System.Globalization.CultureInfo.InvariantCulture),
-                RunId = payload.RunId,
-                RunUrl = payload.RunUrl,
-                Scenarios = [.. payload.Scenarios.Select(s => new ReportHistoryScenarioOutcome
-                {
-                    ScenarioKey = s.ScenarioKey,
-                    ScenarioName = s.ScenarioName,
-                    Outcome = (RunOutcome)s.Outcome
-                })]
-            };
+            await _db.SortedSetAddAsync(_runsKey, json, merged.RunAt.UtcDateTime.Ticks);
         }
+    }
 
-        public async Task<IReadOnlyList<ReportHistoryRunSnapshot>> GetRecentRunsAsync(int count, CancellationToken ct = default)
+    private static RedisHistoryRun ToRedisRun(ReportHistoryRunSnapshot snapshot)
+    {
+        return new RedisHistoryRun
         {
-            var entries = await _db.SortedSetRangeByRankAsync(_runsKey, 0, count - 1, Order.Descending);
-
-            var runs = new List<ReportHistoryRunSnapshot>();
-            foreach (var entry in entries)
+            RunAt = snapshot.RunAt.UtcDateTime.ToString("o"),
+            RunId = snapshot.RunId,
+            RunUrl = snapshot.RunUrl,
+            Scenarios = [.. snapshot.Scenarios.Select(s => new RedisHistoryScenarioOutcome
             {
-                var payload = JsonSerializer.Deserialize<RedisHistoryRun>(entry.ToString());
+                ScenarioKey = s.ScenarioKey,
+                ScenarioName = s.ScenarioName,
+                    Outcome = (int)s.Outcome,
+                    SnapshotJson = s.SnapshotJson
+            })]
+        };
+    }
+
+    private static ReportHistoryRunSnapshot FromRedisRun(RedisHistoryRun payload)
+    {
+        return new ReportHistoryRunSnapshot
+        {
+            RunAt = DateTimeOffset.Parse(payload.RunAt, System.Globalization.CultureInfo.InvariantCulture),
+            RunId = payload.RunId,
+            RunUrl = payload.RunUrl,
+            Scenarios = [.. payload.Scenarios.Select(s => new ReportHistoryScenarioOutcome
+            {
+                ScenarioKey = s.ScenarioKey,
+                ScenarioName = s.ScenarioName,
+                    Outcome = (RunOutcome)s.Outcome,
+                    SnapshotJson = s.SnapshotJson
+            })]
+        };
+    }
+
+    public async Task<IReadOnlyList<ReportHistoryRunSnapshot>> GetRecentRunsAsync(int count, CancellationToken ct = default)
+    {
+        var entries = await _db.SortedSetRangeByRankAsync(_runsKey, 0, count - 1, Order.Descending);
+
+        var runs = new List<ReportHistoryRunSnapshot>();
+        foreach (var entry in entries)
+        {
+            var payload = JsonSerializer.Deserialize<RedisHistoryRun>(entry.ToString());
+            if (payload != null)
                 runs.Add(FromRedisRun(payload));
-            }
-
-            return runs;
         }
 
-        public void Dispose()
-        {
-            _redis?.Dispose();
-        }
+        return runs;
+    }
 
-        private sealed class RedisHistoryRun
-        {
-            public string RunAt { get; set; }
-            public string? RunId { get; set; }
-            public string? RunUrl { get; set; }
-            public List<RedisHistoryScenarioOutcome> Scenarios { get; set; } = [];
-        }
+    public void Dispose()
+    {
+        _redis?.Dispose();
+    }
 
-        private sealed class RedisHistoryScenarioOutcome
-        {
-            public string ScenarioKey { get; set; }
-            public string ScenarioName { get; set; }
-            public int Outcome { get; set; }
-        }
+    private sealed class RedisHistoryRun
+    {
+        public string RunAt { get; set; } = string.Empty;
+        public string? RunId { get; set; }
+        public string? RunUrl { get; set; }
+        public List<RedisHistoryScenarioOutcome> Scenarios { get; set; } = [];
+    }
+
+    private sealed class RedisHistoryScenarioOutcome
+    {
+        public string ScenarioKey { get; set; } = string.Empty;
+        public string ScenarioName { get; set; } = string.Empty;
+        public int Outcome { get; set; }
+            public string? SnapshotJson { get; set; }
     }
 }

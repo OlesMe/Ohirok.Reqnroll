@@ -33,10 +33,10 @@ public class RepeatTransformationTests
         var outline = (ScenarioOutline)scenario;
         Assert.Multiple(() =>
         {
-            Assert.That(outline.Tags.Select(t => t.Name), Is.EqualTo(new[] { "@smoke" }), "the repeat tag is consumed");
-            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(new[] { "Repeat: 1 of 3", "Repeat: 2 of 3", "Repeat: 3 of 3" }));
+            Assert.That(outline.Tags.Select(t => t.Name), Is.EqualTo(["@smoke"]), "the repeat tag is consumed");
+            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(["Repeat: 1 of 3", "Repeat: 2 of 3", "Repeat: 3 of 3"]));
             Assert.That(outline.Examples.Select(e => e.Tags.Single().Name), Is.All.EqualTo("@repeat:3"));
-            Assert.That(outline.Examples.Select(e => Row(e.TableBody.Single())), Is.EqualTo(new[] { "1", "2", "3" }));
+            Assert.That(outline.Examples.Select(e => Row(e.TableBody.Single())), Is.EqualTo(["1", "2", "3"]));
         });
     }
 
@@ -49,10 +49,10 @@ public class RepeatTransformationTests
         var first = outline.Examples.First();
         Assert.Multiple(() =>
         {
-            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(new[] { "Rows (Repeat: 1 of 2)", "Rows (Repeat: 2 of 2)" }));
-            Assert.That(first.Tags.Select(t => t.Name), Is.EqualTo(new[] { "@rows", "@repeat:2" }));
+            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(["Rows (Repeat: 1 of 2)", "Rows (Repeat: 2 of 2)"]));
+            Assert.That(first.Tags.Select(t => t.Name), Is.EqualTo(["@rows", "@repeat:2"]));
             Assert.That(Row(first.TableHeader), Is.EqualTo("n,Repeat"));
-            Assert.That(first.TableBody.Select(Row), Is.EqualTo(new[] { "1,1", "2,1" }));
+            Assert.That(first.TableBody.Select(Row), Is.EqualTo(["1,1", "2,1"]));
         });
     }
 
@@ -62,7 +62,7 @@ public class RepeatTransformationTests
         var document = Transform("Feature: F\n@repeat:2\nScenario Outline: S\n  Given a step <Repeat>\n\n  Examples:\n    | Repeat |\n    | 7 |\n");
 
         var outline = (Scenario)document.ReqnrollFeature.Children.Single();
-        Assert.That(outline.Examples.Single().TableBody.Select(Row), Is.EqualTo(new[] { "7" }));
+        Assert.That(outline.Examples.Single().TableBody.Select(Row), Is.EqualTo(["7"]));
     }
 
     [Test]
@@ -71,9 +71,9 @@ public class RepeatTransformationTests
         var document = Transform("@repeat:2\nFeature: F\n\n  Scenario: A\n    Given a step\n\n  @repeat:4\n  Scenario: B\n    Given a step\n\n  @repeat:3\n  Rule: R\n    Scenario: C\n      Given a step\n");
 
         var feature = document.ReqnrollFeature;
-        var a = (Scenario)feature.Children.OfType<Scenario>().First(s => s.Name == "A");
-        var b = (Scenario)feature.Children.OfType<Scenario>().First(s => s.Name == "B");
-        var c = (Scenario)feature.Children.OfType<Rule>().Single().Children.OfType<Scenario>().Single();
+        var a = feature.Children.OfType<Scenario>().First(s => s.Name == "A");
+        var b = feature.Children.OfType<Scenario>().First(s => s.Name == "B");
+        var c = feature.Children.OfType<Rule>().Single().Children.OfType<Scenario>().Single();
         Assert.Multiple(() =>
         {
             Assert.That(feature.Tags, Is.Empty);

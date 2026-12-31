@@ -67,15 +67,13 @@ public sealed class TracingSteps(ScenarioContext scenario)
         listener.Prefixes.Add($"http://localhost:{port}/");
         listener.Start();
         var received = listener.GetContextAsync();
-        using (var client = new HttpClient())
-        {
-            var response = client.GetAsync($"http://localhost:{port}/ping");
-            var context = await received;
-            scenario["traceparent"] = context.Request.Headers["traceparent"];
-            context.Response.StatusCode = 200;
-            context.Response.Close();
-            (await response).EnsureSuccessStatusCode();
-        }
+        using var client = new HttpClient();
+        var response = client.GetAsync($"http://localhost:{port}/ping");
+        var context = await received;
+        scenario["traceparent"] = context.Request.Headers["traceparent"];
+        context.Response.StatusCode = 200;
+        context.Response.Close();
+        (await response).EnsureSuccessStatusCode();
     }
 
     /// <summary>HttpClient starts a span of its own for the request (activity source System.Net.Http) under the current
@@ -140,8 +138,8 @@ public sealed class TracingSteps(ScenarioContext scenario)
     {
         var parent = ChildOf(ScenarioSpan(), parentName);
         parent.ShouldNotBeNull($"no span '{parentName}' under the scenario");
-        SpanRecorder.All.ShouldContain(a => a.Source.Name == "Tests.App" && a.DisplayName == activity && a.ParentSpanId == parent!.SpanId,
-            $"'{activity}' is not under '{parentName}' [{parent!.SpanId}]. Recorded: "
+        SpanRecorder.All.ShouldContain(a => a.Source.Name == "Tests.App" && a.DisplayName == activity && a.ParentSpanId == parent.SpanId,
+            $"'{activity}' is not under '{parentName}' [{parent.SpanId}]. Recorded: "
             + string.Join("; ", SpanRecorder.All.Where(a => a.TraceId == parent.TraceId || a.Source.Name == "Tests.App")
                 .Select(a => $"{a.DisplayName} [{a.SpanId} <- {a.ParentSpanId}]")));
     }

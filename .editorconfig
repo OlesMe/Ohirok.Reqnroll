@@ -38,3 +38,60 @@ dotnet_diagnostic.CA1822.severity = warning
 dotnet_diagnostic.CA1875.severity = warning
 dotnet_diagnostic.CA2213.severity = warning
 
+# ---- SonarAnalyzer: its default set is on, except
+# Conditional expressions in a row read as a table here.
+dotnet_diagnostic.S3358.severity = none
+# Several clauses under one head without braces: foreach over foreach, a case on one line.
+dotnet_diagnostic.S2681.severity = none
+# A parser moves its own index.
+dotnet_diagnostic.S127.severity = none
+# Patterns of a user have a timeout. Those written here are simple.
+dotnet_diagnostic.S6444.severity = none
+# A private type that is only a key in a container holds nothing.
+dotnet_diagnostic.S2094.severity = none
+# An if in a loop is not always a filter.
+dotnet_diagnostic.S3267.severity = none
+dotnet_diagnostic.S1121.severity = none
+# Overloads stand next to what they work with.
+dotnet_diagnostic.S4136.severity = none
+# A list is given out as a copy.
+dotnet_diagnostic.S2365.severity = none
+# Whether a number of JSON is whole is asked exactly.
+dotnet_diagnostic.S1244.severity = none
+# Reqnroll and the runners keep some of what a plugin needs to themselves.
+dotnet_diagnostic.S3011.severity = none
+# SQL is put together from constants; every value is a parameter.
+dotnet_diagnostic.S2077.severity = none
+# MemberAttributes of CodeDOM are combined, though not marked as flags.
+dotnet_diagnostic.S3265.severity = none
+# The same as CA1822, which knows what is public: making a public member static breaks its callers.
+dotnet_diagnostic.S2325.severity = none
+
+[src/PluginChains.Sdk/GenerationInterceptor/Generation/*Int.cs]
+# Copies of Reqnroll's generator: they stay close to the original, so that its changes can be carried over
+# (scripts/sync-upstream.ps1).
+generated_code = true
+# SonarAnalyzer does not look at generated_code.
+dotnet_diagnostic.S108.severity = none
+dotnet_diagnostic.S125.severity = none
+dotnet_diagnostic.S1133.severity = none
+dotnet_diagnostic.S1135.severity = none
+dotnet_diagnostic.S1144.severity = none
+dotnet_diagnostic.S1155.severity = none
+dotnet_diagnostic.S3442.severity = none
+dotnet_diagnostic.S3878.severity = none
+dotnet_diagnostic.S927.severity = none
+
+[{tests,examples}/**.cs]
+# Steps are written as a user writes them: instance methods that may be empty.
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.S1186.severity = none
+dotnet_diagnostic.S108.severity = none
+# A pattern stands next to what it checks.
+dotnet_diagnostic.SYSLIB1045.severity = none
+dotnet_diagnostic.CA1310.severity = none
+# Exceptions, counters and endless loops of a test stand for those of a user.
+dotnet_diagnostic.S2190.severity = none
+dotnet_diagnostic.S2696.severity = none
+dotnet_diagnostic.S3871.severity = none
+dotnet_diagnostic.S3928.severity = none

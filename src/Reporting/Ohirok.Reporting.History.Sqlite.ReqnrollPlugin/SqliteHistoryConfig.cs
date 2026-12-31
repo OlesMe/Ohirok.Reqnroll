@@ -1,7 +1,6 @@
-namespace Ohirok.Reporting.History.Sqlite.ReqnrollPlugin
+namespace Ohirok.Reporting.History.Sqlite.ReqnrollPlugin;
+
+internal sealed class SqliteHistoryConfig : ReportHistoryConfigBase
 {
-    internal sealed class SqliteHistoryConfig : ReportHistoryConfigBase
-    {
-        public string DbPath { get; set; } = "reporting-history.db";
-    }
+    public string DbPath { get; set; } = "reporting-history.db";
 }
