@@ -101,6 +101,24 @@ public sealed class Steps(IReqnrollOutputHelper output, ScenarioContext context,
     }
 
 
+    private readonly TaskCompletionSource _firstEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    [Then("{word} ends before the next one begins")]
+    public void Ends(string name) => _firstEnded.TrySetResult();
+
+    [Then("{word} begins after it")]
+    public void Begins(string name) { }
+
+    // A hook is not part of the step's own time, so waiting here keeps the two methods apart.
+    [BeforeParallelStep("@apart")]
+    public async Task KeepApart(ParallelStepContext step)
+    {
+        if (!step.Text.EndsWith("begins after it", StringComparison.Ordinal))
+            return;
+        await _firstEnded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.Delay(100);
+    }
+
     [BeforeParallelStep("@hooked")]
     public void Before(ParallelStepContext step, ScenarioContext scenario) => scenario["before"] = step.Text;
 

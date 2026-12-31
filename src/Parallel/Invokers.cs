@@ -149,6 +149,7 @@ namespace Ohirok.Parallel
                 var watch = Stopwatch.StartNew();
                 object result = null!;
                 Exception? failure = null;
+                call.Step.CallStarted();
                 try
                 {
                     result = await inner.InvokeDelegateAsync(bindingDelegate, invokeArgs, call.Holder);
@@ -158,6 +159,7 @@ namespace Ohirok.Parallel
                     failure = ex is System.Reflection.TargetInvocationException { InnerException: { } real } ? real : ex;
                 }
 
+                call.Step.CallEnded();
                 // After hooks see the result, as AfterStep hooks do; their own failure is kept with the step's.
                 call.Step.Duration = watch.Elapsed;
                 call.Step.Error = failure;

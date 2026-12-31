@@ -52,3 +52,11 @@ Scenario: soft assert on parallel steps
     #softassert
     Then check email fails after 100 ms
     Then the next step runs
+
+@apart
+Scenario: steps that did not overlap are named
+    #parallel
+    Then alpha ends before the next one begins
+    #parallel
+    Then beta begins after it
+    Then a step that fails at once
