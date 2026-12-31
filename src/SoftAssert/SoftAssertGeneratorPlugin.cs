@@ -6,21 +6,20 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: GeneratorPlugin(typeof(Ohirok.SoftAssert.ReqnrollPlugin.SoftAssertGeneratorPlugin))]
 
-namespace Ohirok.SoftAssert.ReqnrollPlugin
-{
-    public sealed class SoftAssertGeneratorPlugin : IGeneratorPlugin
-    {
-        public void Initialize(
-            GeneratorPluginEvents generatorPluginEvents,
-            GeneratorPluginParameters generatorPluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
-        {
-            PluginConfigProvider.Initialize(generatorPluginEvents);
+namespace Ohirok.SoftAssert.ReqnrollPlugin;
 
-            generatorPluginEvents.CustomizeDependencies += (_, args) =>
-            {
-                InterceptorRegistry.Register(args.ObjectContainer, new SoftAssertGeneratorInterceptor());
-            };
-        }
+public sealed class SoftAssertGeneratorPlugin : IGeneratorPlugin
+{
+    public void Initialize(
+        GeneratorPluginEvents generatorPluginEvents,
+        GeneratorPluginParameters generatorPluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
+    {
+        PluginConfigProvider.Initialize(generatorPluginEvents);
+
+        generatorPluginEvents.CustomizeDependencies += (_, args) =>
+        {
+            InterceptorRegistry.Register(args.ObjectContainer, new SoftAssertGeneratorInterceptor());
+        };
     }
 }

@@ -6,19 +6,18 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: GeneratorPlugin(typeof(Ohirok.XFail.ReqnrollPlugin.XFailGeneratorPlugin))]
 
-namespace Ohirok.XFail.ReqnrollPlugin
+namespace Ohirok.XFail.ReqnrollPlugin;
+
+/// <summary>Adds the scenario-level <c>@xfail</c> / <c>@afail</c> wrapper; the step hashtags need no generated code.</summary>
+public sealed class XFailGeneratorPlugin : IGeneratorPlugin
 {
-    /// <summary>Adds the scenario-level <c>@xfail</c> / <c>@afail</c> wrapper; the step hashtags need no generated code.</summary>
-    public sealed class XFailGeneratorPlugin : IGeneratorPlugin
+    public void Initialize(
+        GeneratorPluginEvents generatorPluginEvents,
+        GeneratorPluginParameters generatorPluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(
-            GeneratorPluginEvents generatorPluginEvents,
-            GeneratorPluginParameters generatorPluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
-        {
-            PluginConfigProvider.Initialize(generatorPluginEvents);
-            generatorPluginEvents.CustomizeDependencies += (_, args) =>
-                InterceptorRegistry.Register(args.ObjectContainer, new XFailGeneratorInterceptor());
-        }
+        PluginConfigProvider.Initialize(generatorPluginEvents);
+        generatorPluginEvents.CustomizeDependencies += (_, args) =>
+            InterceptorRegistry.Register(args.ObjectContainer, new XFailGeneratorInterceptor());
     }
 }

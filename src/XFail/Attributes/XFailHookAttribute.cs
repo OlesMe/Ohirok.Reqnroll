@@ -1,9 +1,8 @@
 using Ohirok.CustomBindings;
 
-namespace Ohirok.XFail.ReqnrollPlugin.Attributes
+namespace Ohirok.XFail.ReqnrollPlugin.Attributes;
+
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public abstract class XFailHookAttribute(params string[] filters) : CustomHookAttribute(filters)
 {
-    [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-    public abstract class XFailHookAttribute(params string[] filters) : CustomHookAttribute(filters)
-    {
-    }
 }

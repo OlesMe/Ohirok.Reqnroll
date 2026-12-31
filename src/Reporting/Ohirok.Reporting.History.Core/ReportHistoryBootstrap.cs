@@ -1,31 +1,30 @@
 using Ohirok.PluginChains.Common;
 using Reqnroll.Plugins;
 
-namespace Ohirok.Reporting.History
+namespace Ohirok.Reporting.History;
+
+public static class ReportHistoryBootstrap
 {
-    public static class ReportHistoryBootstrap
+    public static void Setup<TConfig>(
+        RuntimePluginEvents runtimePluginEvents,
+        Func<TConfig, IReportHistoryStorage> storageFactory = null)
+        where TConfig : ReportHistoryConfigBase, new()
     {
-        public static void Setup<TConfig>(
-            RuntimePluginEvents runtimePluginEvents,
-            Func<TConfig, IReportHistoryStorage> storageFactory = null)
-            where TConfig : ReportHistoryConfigBase, new()
+        PluginConfigProvider.Initialize(runtimePluginEvents);
+
+        runtimePluginEvents.CustomizeGlobalDependencies += async (sender, args) =>
         {
-            PluginConfigProvider.Initialize(runtimePluginEvents);
+            TConfig config;
+            try { config = ReportHistoryConfigHelper.GetConfig<TConfig>(); }
+            catch { config = new TConfig(); }
 
-            runtimePluginEvents.CustomizeGlobalDependencies += async (sender, args) =>
-            {
-                TConfig config;
-                try { config = ReportHistoryConfigHelper.GetConfig<TConfig>(); }
-                catch { config = new TConfig(); }
+            if (!config.Enabled) return;
 
-                if (!config.Enabled) return;
+            var storage = storageFactory?.Invoke(config);
+            if (storage != null)
+                await storage.InitializeAsync();
 
-                var storage = storageFactory?.Invoke(config);
-                if (storage != null)
-                    await storage.InitializeAsync();
-
-                args.ObjectContainer.RegisterInstanceAs<IReportHistoryStorage>(new ReportHistoryStorageProxy(storage));
-            };
-        }
+            args.ObjectContainer.RegisterInstanceAs<IReportHistoryStorage>(new ReportHistoryStorageProxy(storage));
+        };
     }
 }

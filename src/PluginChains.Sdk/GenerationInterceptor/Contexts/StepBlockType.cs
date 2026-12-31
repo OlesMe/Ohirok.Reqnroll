@@ -1,9 +1,8 @@
-﻿namespace Ohirok.GenerationInterceptor.Contexts
+﻿namespace Ohirok.GenerationInterceptor.Contexts;
+
+public enum StepBlockType
 {
-    public enum StepBlockType
-    {
-        FeatureBackground,
-        RuleBackground,
-        Scenario
-    }
+    FeatureBackground,
+    RuleBackground,
+    Scenario
 }

@@ -1,7 +1,6 @@
-﻿namespace Ohirok.PersistentCleanup.MySql.ReqnrollPlugin
+﻿namespace Ohirok.PersistentCleanup.MySql.ReqnrollPlugin;
+
+internal sealed class MySqlCleanupConfig : CleanupConfigBase
 {
-    internal sealed class MySqlCleanupConfig : CleanupConfigBase
-    {
-        public string ConnectionString { get; set; } = string.Empty;
-    }
+    public string ConnectionString { get; set; } = string.Empty;
 }

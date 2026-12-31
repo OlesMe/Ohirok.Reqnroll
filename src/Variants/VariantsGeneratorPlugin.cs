@@ -6,30 +6,29 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: GeneratorPlugin(typeof(Ohirok.Variants.VariantsGeneratorPlugin))]
 
-namespace Ohirok.Variants
+namespace Ohirok.Variants;
+
+public sealed class VariantsGeneratorPlugin : IGeneratorPlugin
 {
-    public sealed class VariantsGeneratorPlugin : IGeneratorPlugin
+    public void Initialize(
+        GeneratorPluginEvents generatorPluginEvents,
+        GeneratorPluginParameters generatorPluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(
-            GeneratorPluginEvents generatorPluginEvents,
-            GeneratorPluginParameters generatorPluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
-        {
-            PluginConfigProvider.Initialize(generatorPluginEvents);
+        PluginConfigProvider.Initialize(generatorPluginEvents);
 
-            generatorPluginEvents.CustomizeDependencies += (_, args) =>
-                InterceptorRegistry.Register(args.ObjectContainer, new VariantsInterceptor());
-        }
+        generatorPluginEvents.CustomizeDependencies += (_, args) =>
+            InterceptorRegistry.Register(args.ObjectContainer, new VariantsInterceptor());
     }
+}
 
-    internal sealed class VariantsInterceptor : Ohirok.GenerationInterceptor.Core.GenerationInterceptor
+internal sealed class VariantsInterceptor : Ohirok.GenerationInterceptor.Core.GenerationInterceptor
+{
+    public override int Order => VariantsConfig.Section.GenerationInterceptorOrder;
+
+    public override Reqnroll.Parser.ReqnrollDocument TransformDocument(Reqnroll.Parser.ReqnrollDocument document)
     {
-        public override int Order => VariantsConfig.Section.GenerationInterceptorOrder;
-
-        public override Reqnroll.Parser.ReqnrollDocument TransformDocument(Reqnroll.Parser.ReqnrollDocument document)
-        {
-            var section = VariantsConfig.Section;
-            return new VariantsTransformation(section.Keys, section.TableTag, section.PairwiseTag, section.ExcludingTag).Transform(document);
-        }
+        var section = VariantsConfig.Section;
+        return new VariantsTransformation(section.Keys, section.TableTag, section.PairwiseTag, section.ExcludingTag).Transform(document);
     }
 }

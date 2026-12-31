@@ -13,64 +13,63 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(Ohirok.Retry.ReqnrollPlugin.RetryRuntimePlugin))]
 
-namespace Ohirok.Retry.ReqnrollPlugin
+namespace Ohirok.Retry.ReqnrollPlugin;
+
+public sealed class RetryRuntimePlugin : IRuntimePlugin
 {
-    public sealed class RetryRuntimePlugin : IRuntimePlugin
+    public void Initialize(
+        RuntimePluginEvents runtimePluginEvents,
+        RuntimePluginParameters runtimePluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        public void Initialize(
-            RuntimePluginEvents runtimePluginEvents,
-            RuntimePluginParameters runtimePluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
+        // Also sets up the SDK's output channel, which keeps what is written after the last step.
+        CustomBindingsBootstrap.Setup(runtimePluginEvents);
+
+        runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
         {
-            // Also sets up the SDK's output channel, which keeps what is written after the last step.
-            CustomBindingsBootstrap.Setup(runtimePluginEvents);
+            // Test-thread level: the chain wraps whatever IAsyncBindingInvoker the global container holds.
+            args.ObjectContainer.RegisterChainLink<IAsyncBindingInvoker, BindingInvoker, RetryBindingInvoker>(
+                order: RetryConfig.BindingInvokerOrder);
 
-            runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
+            var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
+
+            eventPublisher.AddAsyncHandler<ScenarioStartedEvent>(async evt =>
             {
-                // Test-thread level: the chain wraps whatever IAsyncBindingInvoker the global container holds.
-                args.ObjectContainer.RegisterChainLink<IAsyncBindingInvoker, BindingInvoker, RetryBindingInvoker>(
-                    order: RetryConfig.BindingInvokerOrder);
+                if (evt.ScenarioContext is not ScenarioContext sc) return;
 
-                var eventPublisher = args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>();
+                var runner = sc.ScenarioContainer.Resolve<ITestRunner>();
+                var ctx = Manager.GetRetryContext(runner);
+                if (ctx == null) return;
 
-                eventPublisher.AddAsyncHandler<ScenarioStartedEvent>(async evt =>
+                ctx.CurrentScenarioContext = sc;
+
+                if (ctx.Attempt == 0)
                 {
-                    if (evt.ScenarioContext is not ScenarioContext sc) return;
+                    ctx.Type = RetryType.Test;
+                    ctx.InitFromScenarioContext(sc);
 
-                    var runner = sc.ScenarioContainer.Resolve<ITestRunner>();
-                    var ctx = Manager.GetRetryContext(runner);
-                    if (ctx == null) return;
+                    if (!ctx.AllTags.Any(RetryTagParser.ActivatesRetry))
+                        return;
 
-                    ctx.CurrentScenarioContext = sc;
+                    sc.ScenarioContainer.RegisterInstanceAs(ctx);
+                    sc.Set(ctx);
+                    RetryTagParser.ParseTags(ctx);
+                    ctx.StartLoop();
+                    ctx.StartAttempt();
+                    await RetryExecutor.OnLoopStartedAsync(ctx, sc);
+                }
+                else
+                {
+                    sc.ScenarioContainer.RegisterInstanceAs(ctx);
+                    sc.Set(ctx);
 
-                    if (ctx.Attempt == 0)
-                    {
-                        ctx.Type = RetryType.Test;
-                        ctx.InitFromScenarioContext(sc);
+                    if (ctx.ScenarioBackup != null)
+                        foreach (var kvp in ctx.ScenarioBackup)
+                            sc[kvp.Key] = kvp.Value;
 
-                        if (!ctx.AllTags.Any(RetryTagParser.ActivatesRetry))
-                            return;
-
-                        sc.ScenarioContainer.RegisterInstanceAs(ctx);
-                        sc.Set(ctx);
-                        RetryTagParser.ParseTags(ctx);
-                        ctx.StartLoop();
-                        ctx.StartAttempt();
-                        await RetryExecutor.OnLoopStartedAsync(ctx, sc);
-                    }
-                    else
-                    {
-                        sc.ScenarioContainer.RegisterInstanceAs(ctx);
-                        sc.Set(ctx);
-
-                        if (ctx.ScenarioBackup != null)
-                            foreach (var kvp in ctx.ScenarioBackup)
-                                sc[kvp.Key] = kvp.Value;
-
-                        ctx.StartAttempt();
-                    }
-                });
-            };
-        }
+                    ctx.StartAttempt();
+                }
+            });
+        };
     }
 }

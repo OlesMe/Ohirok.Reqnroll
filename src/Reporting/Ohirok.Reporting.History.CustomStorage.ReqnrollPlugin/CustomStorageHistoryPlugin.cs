@@ -4,13 +4,12 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(CustomStorageHistoryPlugin))]
 
-namespace Ohirok.Reporting.History.CustomStorage.ReqnrollPlugin
+namespace Ohirok.Reporting.History.CustomStorage.ReqnrollPlugin;
+
+public sealed class CustomStorageHistoryPlugin : IRuntimePlugin
 {
-    public sealed class CustomStorageHistoryPlugin : IRuntimePlugin
+    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
     {
-        public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
-        {
-            ReportHistoryBootstrap.Setup<ReportHistoryConfigBase>(e);
-        }
+        ReportHistoryBootstrap.Setup<ReportHistoryConfigBase>(e);
     }
 }

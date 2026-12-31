@@ -1,39 +1,38 @@
-﻿namespace Ohirok.CustomBindings
+﻿namespace Ohirok.CustomBindings;
+
+public class CustomBindingRegistry
 {
-    public class CustomBindingRegistry
+    private readonly List<CustomBinding> _customBindings = [];
+    private readonly List<CustomHook> _customHooks = [];
+
+    public IEnumerable<CustomBinding> GetCustomBindings()
     {
-        private readonly List<CustomBinding> _customBindings = [];
-        private readonly List<CustomHook> _customHooks = [];
+        return _customBindings;
+    }
 
-        public IEnumerable<CustomBinding> GetCustomBindings()
+    public IEnumerable<CustomHook> GetCustomHooks()
+    {
+        return _customHooks;
+    }
+
+    public IEnumerable<CustomHook> GetCustomHooks(string eventKey)
+    {
+        return _customHooks.Where(h => h.Event == eventKey);
+    }
+
+    public void RegisterCustomBinding(CustomBinding binding)
+    {
+        if (!_customBindings.Contains(binding))
         {
-            return _customBindings;
+            _customBindings.Add(binding);
         }
+    }
 
-        public IEnumerable<CustomHook> GetCustomHooks()
+    public void RegisterCustomHook(CustomHook hook)
+    {
+        if (!_customHooks.Contains(hook))
         {
-            return _customHooks;
-        }
-
-        public IEnumerable<CustomHook> GetCustomHooks(string eventKey)
-        {
-            return _customHooks.Where(h => h.Event == eventKey);
-        }
-
-        public void RegisterCustomBinding(CustomBinding binding)
-        {
-            if (!_customBindings.Contains(binding))
-            {
-                _customBindings.Add(binding);
-            }
-        }
-
-        public void RegisterCustomHook(CustomHook hook)
-        {
-            if (!_customHooks.Contains(hook))
-            {
-                _customHooks.Add(hook);
-            }
+            _customHooks.Add(hook);
         }
     }
 }

@@ -1,7 +1,6 @@
-namespace Ohirok.Reporting.History.FileSystem.ReqnrollPlugin
+namespace Ohirok.Reporting.History.FileSystem.ReqnrollPlugin;
+
+internal sealed class FileSystemHistoryConfig : ReportHistoryConfigBase
 {
-    internal sealed class FileSystemHistoryConfig : ReportHistoryConfigBase
-    {
-        public string FilePath { get; set; } = "reporting-history.ndjson";
-    }
+    public string FilePath { get; set; } = "reporting-history.ndjson";
 }

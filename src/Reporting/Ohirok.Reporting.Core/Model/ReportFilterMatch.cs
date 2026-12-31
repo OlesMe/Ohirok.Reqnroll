@@ -1,10 +1,9 @@
-namespace Ohirok.Reporting.Model
+namespace Ohirok.Reporting.Model;
+
+public class ReportFilterMatch
 {
-    public class ReportFilterMatch
-    {
-        public string Group { get; set; } = "";
-        public string Label { get; set; } = "";
-        public string Bg { get; set; } = "";
-        public string Fg { get; set; } = "";
-    }
+    public string Group { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string Bg { get; set; } = "";
+    public string Fg { get; set; } = "";
 }

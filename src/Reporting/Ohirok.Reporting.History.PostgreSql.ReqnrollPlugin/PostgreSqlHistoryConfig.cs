@@ -1,7 +1,6 @@
-namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin
+namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin;
+
+internal sealed class PostgreSqlHistoryConfig : ReportHistoryConfigBase
 {
-    internal sealed class PostgreSqlHistoryConfig : ReportHistoryConfigBase
-    {
-        public string ConnectionString { get; set; } = string.Empty;
-    }
+    public string ConnectionString { get; set; } = string.Empty;
 }

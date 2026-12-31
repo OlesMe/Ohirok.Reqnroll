@@ -1,19 +1,18 @@
 using Ohirok.SoftAssert.Core;
 using Reqnroll;
 
-namespace Ohirok.SoftAssert
+namespace Ohirok.SoftAssert;
+
+public static class Manager
 {
-    public static class Manager
+    public static void SetSoftStepMarker(ITestRunner testRunner, string[] hashtags)
     {
-        public static void SetSoftStepMarker(ITestRunner testRunner, string[] hashtags)
-        {
-            var sc = testRunner.ScenarioContext;
-            if (sc.TryGetValue<SoftAssertContext>(out _)) return;
+        var sc = testRunner.ScenarioContext;
+        if (sc.TryGetValue<SoftAssertContext>(out _)) return;
 
-            var ctx = SoftAssertContext.ForScenario(sc, hashtags);
+        var ctx = SoftAssertContext.ForScenario(sc, hashtags);
 
-            sc.ScenarioContainer.RegisterInstanceAs(ctx);
-            sc.Set(ctx);
-        }
+        sc.ScenarioContainer.RegisterInstanceAs(ctx);
+        sc.Set(ctx);
     }
 }

@@ -1,9 +1,8 @@
 using StorageReplaceMode = Ohirok.PluginChains.Common.StorageReplaceMode;
 
-namespace Ohirok.Reporting.History
+namespace Ohirok.Reporting.History;
+
+internal interface IReportHistoryStorageManager
 {
-    internal interface IReportHistoryStorageManager
-    {
-        void UseStorage(IReportHistoryStorage storage, StorageReplaceMode mode);
-    }
+    void UseStorage(IReportHistoryStorage storage, StorageReplaceMode mode);
 }

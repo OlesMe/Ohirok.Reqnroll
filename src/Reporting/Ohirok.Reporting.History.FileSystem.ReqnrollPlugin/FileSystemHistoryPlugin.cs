@@ -4,14 +4,13 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: RuntimePlugin(typeof(FileSystemHistoryPlugin))]
 
-namespace Ohirok.Reporting.History.FileSystem.ReqnrollPlugin
+namespace Ohirok.Reporting.History.FileSystem.ReqnrollPlugin;
+
+public sealed class FileSystemHistoryPlugin : IRuntimePlugin
 {
-    public sealed class FileSystemHistoryPlugin : IRuntimePlugin
+    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
     {
-        public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
-        {
-            ReportHistoryBootstrap.Setup<FileSystemHistoryConfig>(e,
-                cfg => new FileSystemHistoryStorage(cfg.FilePath, cfg.AutoCreateDb));
-        }
+        ReportHistoryBootstrap.Setup<FileSystemHistoryConfig>(e,
+            cfg => new FileSystemHistoryStorage(cfg.FilePath, cfg.AutoCreateDb));
     }
 }

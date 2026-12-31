@@ -1,6 +1,5 @@
 using Reqnroll;
 using Reqnroll.Bindings;
-using Reqnroll.Bindings.Discovery;
 using Reqnroll.Bindings.Reflection;
 using Reqnroll.BoDi;
 

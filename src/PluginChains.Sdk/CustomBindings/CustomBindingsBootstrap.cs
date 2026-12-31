@@ -8,45 +8,44 @@ using Reqnroll.Events;
 using Reqnroll.Infrastructure;
 using Reqnroll.Plugins;
 
-namespace Ohirok.CustomBindings
+namespace Ohirok.CustomBindings;
+
+public static class CustomBindingsBootstrap
 {
-    public static class CustomBindingsBootstrap
+    public static void Setup(RuntimePluginEvents runtimePluginEvents)
     {
-        public static void Setup(RuntimePluginEvents runtimePluginEvents)
+        PluginConfigProvider.Initialize(runtimePluginEvents);
+
+        runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
+            args.ObjectContainer.RegisterChainLinkIfNotExists<IReqnrollOutputHelper, ReqnrollOutputHelper,
+                OutputChainLink>(order: 0);
+
+        // Subscribed before the first scenario's hooks, when every test-thread registration is already in place.
+        runtimePluginEvents.CustomizeScenarioDependencies += (_, args) =>
+            OpenBindings.Of(args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>());
+
+        runtimePluginEvents.CustomizeGlobalDependencies += (_, args) =>
         {
-            PluginConfigProvider.Initialize(runtimePluginEvents);
+            var container = args.ObjectContainer;
 
-            runtimePluginEvents.CustomizeTestThreadDependencies += (_, args) =>
-                args.ObjectContainer.RegisterChainLinkIfNotExists<IReqnrollOutputHelper, ReqnrollOutputHelper,
-                    OutputChainLink>(order: 0);
+            if (!container.IsRegistered<CustomBindingRegistry>())
+                container.RegisterInstanceAs(new CustomBindingRegistry());
 
-            // Subscribed before the first scenario's hooks, when every test-thread registration is already in place.
-            runtimePluginEvents.CustomizeScenarioDependencies += (_, args) =>
-                OpenBindings.Of(args.ObjectContainer.Resolve<ITestThreadExecutionEventPublisher>());
-
-            runtimePluginEvents.CustomizeGlobalDependencies += (_, args) =>
+            if (!container.IsRegistered<ICustomBindingProvider>())
             {
-                var container = args.ObjectContainer;
+                var registry = container.Resolve<CustomBindingRegistry>();
+                container.RegisterInstanceAs<ICustomBindingProvider>(new CustomBindingProvider(registry));
+            }
 
-                if (!container.IsRegistered<CustomBindingRegistry>())
-                    container.RegisterInstanceAs(new CustomBindingRegistry());
+            container.RegisterChainLinkIfNotExists<IRuntimeBindingSourceProcessor,
+                RuntimeBindingSourceProcessor,
+                CustomBindingSourceProcessor>(order: 0);
 
-                if (!container.IsRegistered<ICustomBindingProvider>())
-                {
-                    var registry = container.Resolve<CustomBindingRegistry>();
-                    container.RegisterInstanceAs<ICustomBindingProvider>(new CustomBindingProvider(registry));
-                }
+            DeferredOutput.RegisterFlushHook(container);
 
-                container.RegisterChainLinkIfNotExists<IRuntimeBindingSourceProcessor,
-                    RuntimeBindingSourceProcessor,
-                    CustomBindingSourceProcessor>(order: 0);
-
-                DeferredOutput.RegisterFlushHook(container);
-
-                // Reqnroll's BindingInvoker takes its delegate invoker from the global container.
-                container.RegisterChainLinkIfNotExists<IBindingDelegateInvoker, BindingDelegateInvoker,
-                    CallLocalDelegateInvoker>(order: 1000);
-            };
-        }
+            // Reqnroll's BindingInvoker takes its delegate invoker from the global container.
+            container.RegisterChainLinkIfNotExists<IBindingDelegateInvoker, BindingDelegateInvoker,
+                CallLocalDelegateInvoker>(order: 1000);
+        };
     }
 }

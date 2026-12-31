@@ -1,4 +1,3 @@
-namespace Ohirok.XFail.ReqnrollPlugin
-{
-    public enum XFailMode { XFail, AFail }
-}
+namespace Ohirok.XFail.ReqnrollPlugin;
+
+public enum XFailMode { XFail, AFail }

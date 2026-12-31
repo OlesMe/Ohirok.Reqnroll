@@ -7,22 +7,21 @@ using Reqnroll.UnitTestProvider;
 
 [assembly: GeneratorPlugin(typeof(StepHashtagsGeneratorPlugin))]
 
-namespace Ohirok.StepHashtags.ReqnrollPlugin
-{
-    public class StepHashtagsGeneratorPlugin : IGeneratorPlugin
-    {
-        public void Initialize(
-            GeneratorPluginEvents generatorPluginEvents,
-            GeneratorPluginParameters generatorPluginParameters,
-            UnitTestProviderConfiguration unitTestProviderConfiguration)
-        {
-            PluginConfigProvider.Initialize(generatorPluginEvents);
+namespace Ohirok.StepHashtags.ReqnrollPlugin;
 
-            generatorPluginEvents.CustomizeDependencies += (_, args) =>
-            {
-                if (!StepHashtagsConfig.Enabled) return;
-                InterceptorRegistry.Register(args.ObjectContainer, new StepHashtagInterceptor());
-            };
-        }
+public class StepHashtagsGeneratorPlugin : IGeneratorPlugin
+{
+    public void Initialize(
+        GeneratorPluginEvents generatorPluginEvents,
+        GeneratorPluginParameters generatorPluginParameters,
+        UnitTestProviderConfiguration unitTestProviderConfiguration)
+    {
+        PluginConfigProvider.Initialize(generatorPluginEvents);
+
+        generatorPluginEvents.CustomizeDependencies += (_, args) =>
+        {
+            if (!StepHashtagsConfig.Enabled) return;
+            InterceptorRegistry.Register(args.ObjectContainer, new StepHashtagInterceptor());
+        };
     }
 }

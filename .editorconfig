@@ -38,3 +38,8 @@ dotnet_diagnostic.CA1822.severity = warning
 dotnet_diagnostic.CA1875.severity = warning
 dotnet_diagnostic.CA2213.severity = warning
 
+
+[src/PluginChains.Sdk/GenerationInterceptor/Generation/*Int.cs]
+# Copies of Reqnroll's generator: they stay close to the original, so that its changes can be carried over
+# (scripts/sync-upstream.ps1).
+generated_code = true
