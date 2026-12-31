@@ -33,7 +33,7 @@ public readonly struct StepItem
     public bool HasHashtagStartingWith(string prefix) =>
         Hashtags.Any(h => h.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
-    public string GetHashtagValue(string prefix) =>
+    public string? GetHashtagValue(string prefix) =>
         Hashtags.FirstOrDefault(h => h.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             ?.Substring(prefix.Length);
 

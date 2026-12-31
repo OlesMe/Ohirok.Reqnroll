@@ -8,14 +8,14 @@ namespace Ohirok.PluginChains.Common;
 /// </summary>
 public sealed class LateBoundStorageProxy<TStorage> where TStorage : class
 {
-    private TStorage _current;
+    private TStorage? _current;
 
-    public LateBoundStorageProxy(TStorage initial = null)
+    public LateBoundStorageProxy(TStorage? initial = null)
     {
         _current = initial;
     }
 
-    public TStorage Current => _current;
+    public TStorage? Current => _current;
 
     public void UseStorage(TStorage storage, StorageReplaceMode mode)
     {

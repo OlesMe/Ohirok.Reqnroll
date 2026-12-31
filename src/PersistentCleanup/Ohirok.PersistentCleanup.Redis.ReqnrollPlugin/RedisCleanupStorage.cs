@@ -36,7 +36,7 @@ public sealed class RedisCleanupStorage : ICleanupStorage, IDisposable
 
     public async Task<List<CleanupRecord>> GetByStatusesAsync(
         IReadOnlyCollection<CleanupStatus> statuses,
-        string scope = null,
+        string? scope = null,
         CancellationToken ct = default)
     {
         var records = new List<CleanupRecord>();
@@ -58,7 +58,7 @@ public sealed class RedisCleanupStorage : ICleanupStorage, IDisposable
         return records.OrderBy(r => r.Order).ThenBy(r => r.CreatedAt).ToList();
     }
 
-    public async Task<CleanupRecord> GetByIdAsync(string id, CancellationToken ct = default)
+    public async Task<CleanupRecord?> GetByIdAsync(string id, CancellationToken ct = default)
     {
         var json = await _db.StringGetAsync(RecordKey(id));
         return json.HasValue ? JsonSerializer.Deserialize<CleanupRecord>(json.ToString()) : null;
@@ -99,7 +99,7 @@ public sealed class RedisCleanupStorage : ICleanupStorage, IDisposable
     public async Task UpdateStatusAsync(
         string id,
         CleanupStatus status,
-        string errorMessage = null,
+        string? errorMessage = null,
         int? attemptCount = null,
         CancellationToken ct = default)
     {

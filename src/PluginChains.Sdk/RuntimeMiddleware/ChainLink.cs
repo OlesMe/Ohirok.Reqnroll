@@ -4,9 +4,9 @@ namespace Ohirok.RuntimeMiddleware;
 
 internal sealed class ChainLink
 {
-    public Type Type { get; }
-    public string Name { get; }
-    public Func<object, IObjectContainer, object> Factory { get; }
+    public Type? Type { get; }
+    public string Name { get; } = string.Empty;
+    public Func<object, IObjectContainer, object>? Factory { get; }
     public int Order { get; }
 
     public ChainLink(Type type, int order)
@@ -15,7 +15,7 @@ internal sealed class ChainLink
         Order = order;
     }
 
-    public ChainLink(Func<object, IObjectContainer, object> factory, int order, string name)
+    public ChainLink(Func<object, IObjectContainer, object> factory, int order, string? name)
     {
         Factory = factory ?? throw new ArgumentNullException(nameof(factory));
         Name = name ?? string.Empty;

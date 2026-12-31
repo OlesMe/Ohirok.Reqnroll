@@ -11,7 +11,7 @@ public static class PersistentCleanupBootstrap
 {
     public static void Setup<TConfig>(
         RuntimePluginEvents runtimePluginEvents,
-        Func<TConfig, ICleanupStorage> storageFactory = null)
+        Func<TConfig, ICleanupStorage>? storageFactory = null)
         where TConfig : CleanupConfigBase, new()
     {
         PluginConfigProvider.Initialize(runtimePluginEvents);

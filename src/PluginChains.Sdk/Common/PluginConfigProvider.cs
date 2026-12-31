@@ -22,8 +22,8 @@ public static class PluginConfigProvider
 {
     private static readonly object _lock = new();
     private static readonly ConditionalWeakTable<object, object> _subscribed = new();
-    private static string _cachedJson;
-    private static readonly Dictionary<string, object> _cachedSections = [];
+    private static string? _cachedJson;
+    private static readonly Dictionary<string, object?> _cachedSections = [];
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -65,7 +65,7 @@ public static class PluginConfigProvider
 
     private static void Load(Reqnroll.BoDi.IObjectContainer container)
     {
-        string json = null;
+        string? json = null;
         try
         {
             var path = container.Resolve<IReqnrollJsonLocator>()?.GetReqnrollJsonFilePath();
@@ -112,7 +112,7 @@ public static class PluginConfigProvider
         {
             // Check if already cached
             if (_cachedSections.TryGetValue(sectionName, out var cached))
-                return (TSection)cached;
+                return (TSection)cached!;
 
             // Try deserialize section
             var section = DeserializeSection<TSection>(sectionName) ?? new TSection();
@@ -130,7 +130,7 @@ public static class PluginConfigProvider
     /// <param name="path">JSON path (e.g., "myPlugin.enabled" or "globalTimeout")</param>
     /// <param name="defaultValue">Default value if not found or parsing fails</param>
     /// <returns>Value from JSON or default</returns>
-    public static TValue GetValue<TValue>(string path, TValue defaultValue = default)
+    public static TValue GetValue<TValue>(string path, TValue defaultValue = default!)
     {
         if (string.IsNullOrEmpty(path))
             throw new ArgumentNullException(nameof(path));
@@ -139,7 +139,7 @@ public static class PluginConfigProvider
         {
             var cacheKey = $"_value_{path}";
             if (_cachedSections.TryGetValue(cacheKey, out var cached))
-                return (TValue)cached;
+                return (TValue)cached!;
 
             if (string.IsNullOrEmpty(_cachedJson))
             {
@@ -147,7 +147,7 @@ public static class PluginConfigProvider
                 return defaultValue;
             }
 
-            var (found, value) = TryGetValueByPath<TValue>(path);
+            var (found, value) = TryGetValueByPath<TValue>(_cachedJson!, path);
             var result = found ? value : defaultValue;
 
             _cachedSections[cacheKey] = result;
@@ -155,26 +155,24 @@ public static class PluginConfigProvider
         }
     }
 
-    private static (bool found, TValue value) TryGetValueByPath<TValue>(string path)
+    private static (bool found, TValue value) TryGetValueByPath<TValue>(string json, string path)
     {
         try
         {
-            using var doc = JsonDocument.Parse(_cachedJson);
+            using var doc = JsonDocument.Parse(json);
             var element = doc.RootElement;
 
             foreach (var part in path.Split('.'))
             {
                 if (!element.TryGetProperty(part, out element))
-                    return (false, default);
+                    return (false, default!);
             }
 
-            var json = element.GetRawText();
-            var value = JsonSerializer.Deserialize<TValue>(json, _jsonOptions);
-            return (true, value);
+            return (true, JsonSerializer.Deserialize<TValue>(element.GetRawText(), _jsonOptions)!);
         }
         catch
         {
-            return (false, default);
+            return (false, default!);
         }
     }
 
@@ -182,7 +180,7 @@ public static class PluginConfigProvider
     /// Get raw JSON content from reqnroll.json
     /// </summary>
     /// <returns>Raw JSON string or null if not found</returns>
-    public static string GetRawJson()
+    public static string? GetRawJson()
     {
         lock (_lock)
         {
@@ -202,14 +200,14 @@ public static class PluginConfigProvider
         }
     }
 
-    private static TSection DeserializeSection<TSection>(string sectionName) where TSection : class, new()
+    private static TSection? DeserializeSection<TSection>(string sectionName) where TSection : class, new()
     {
         if (string.IsNullOrEmpty(_cachedJson)) return null;
 
         try
         {
             // Parse as JsonDocument to extract specific section
-            using var doc = JsonDocument.Parse(_cachedJson);
+            using var doc = JsonDocument.Parse(_cachedJson!);
 
             if (!doc.RootElement.TryGetProperty(sectionName, out var sectionElement))
                 return null;

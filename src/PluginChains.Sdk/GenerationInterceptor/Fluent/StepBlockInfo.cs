@@ -32,10 +32,10 @@ public sealed class StepBlockInfo
         return -1;
     }
 
-    public StepSequence FindSequence(
+    public StepSequence? FindSequence(
         Func<StepItem, bool> from,
-        Func<StepItem, bool> to = null,
-        Func<StepItem, bool> until = null)
+        Func<StepItem, bool>? to = null,
+        Func<StepItem, bool>? until = null)
     {
         if (to != null && until != null)
             throw new ArgumentException("Use either 'to' (inclusive) or 'until' (exclusive), not both");
@@ -60,8 +60,8 @@ public sealed class StepBlockInfo
 
     public IEnumerable<StepSequence> FindSequences(
         Func<StepItem, bool> from,
-        Func<StepItem, bool> to = null,
-        Func<StepItem, bool> until = null)
+        Func<StepItem, bool>? to = null,
+        Func<StepItem, bool>? until = null)
     {
         if (to != null && until != null)
             throw new ArgumentException("Use either 'to' (inclusive) or 'until' (exclusive), not both");

@@ -14,14 +14,14 @@ public static class TagValueParser
     /// "afail(Ex1|Ex2)" -> ["Ex1", "Ex2"]
     /// "afail-Exception" -> ["Exception"]
     /// </summary>
-    public static bool TryExtractValues(string tag, string[] keywords, out string[] values, char[] separators = null)
+    public static bool TryExtractValues(string tag, string[] keywords, out string[] values, char[]? separators = null)
     {
         separators ??= [',', ';', '|'];
 
         values = [];
 
         // Check if starts with any keyword
-        string matched = null;
+        string? matched = null;
         foreach (var kw in keywords)
         {
             if (tag.StartsWith(kw, StringComparison.OrdinalIgnoreCase))
@@ -65,7 +65,7 @@ public static class TagValueParser
     /// <summary>
     /// Extract content from: "(value)", "[value]", "{value}", ":value", "-value", "=value", "_value"
     /// </summary>
-    private static string ExtractContent(string s)
+    private static string? ExtractContent(string s)
     {
         if (string.IsNullOrEmpty(s)) return null;
 
@@ -110,7 +110,7 @@ public static class TagValueParser
         value = 0;
 
         // Check keyword first
-        string matched = null;
+        string? matched = null;
         foreach (var kw in keywords)
         {
             if (tag.StartsWith(kw, StringComparison.OrdinalIgnoreCase))
@@ -120,7 +120,7 @@ public static class TagValueParser
             }
         }
 
-        string numStr;
+        string? numStr;
         if (matched != null)
         {
             // Extract after keyword
@@ -136,7 +136,7 @@ public static class TagValueParser
         return !string.IsNullOrEmpty(numStr) && int.TryParse(numStr, out value);
     }
 
-    private static string ExtractNumber(string s)
+    private static string? ExtractNumber(string s)
     {
         if (string.IsNullOrEmpty(s)) return null;
 
@@ -173,7 +173,7 @@ public static class TagValueParser
         value = TimeSpan.Zero;
 
         // Check keyword
-        string matched = null;
+        string? matched = null;
         foreach (var kw in keywords)
         {
             if (tag.StartsWith(kw, StringComparison.OrdinalIgnoreCase))
@@ -183,7 +183,7 @@ public static class TagValueParser
             }
         }
 
-        string timeStr;
+        string? timeStr;
         if (matched != null)
         {
             var after = tag.Substring(matched.Length);
@@ -274,7 +274,7 @@ public static class TagValueParser
         return positives.Any(pattern => values.Any(value => MatchesPattern(value, pattern, comparison)));
     }
 
-    private static bool TryParseTime(string s, out TimeSpan value)
+    private static bool TryParseTime(string? s, out TimeSpan value)
     {
         value = TimeSpan.Zero;
         if (string.IsNullOrEmpty(s)) return false;

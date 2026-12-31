@@ -31,7 +31,7 @@ internal sealed class ChainRegistry(Type interfaceType, Type baseType)
         }
     }
 
-    public void AddLink(Func<object, IObjectContainer, object> factory, int order, string name, DuplicateBehavior behavior)
+    public void AddLink(Func<object, IObjectContainer, object> factory, int order, string? name, DuplicateBehavior behavior)
     {
         ValidateOrder(order);
         lock (_lock)
@@ -65,7 +65,7 @@ internal sealed class ChainRegistry(Type interfaceType, Type baseType)
         {
             current = link.Factory != null
                 ? link.Factory(current, container)
-                : CreateInstance(link.Type, current, container);
+                : CreateInstance(link.Type!, current, container);
         }
         return current;
     }
@@ -89,7 +89,7 @@ internal sealed class ChainRegistry(Type interfaceType, Type baseType)
         {
             var parms = ctor.GetParameters();
             var args = new object[parms.Length];
-            bool innerUsed = inner == null;
+            bool innerUsed = false;
 
             for (int i = 0; i < parms.Length; i++)
             {

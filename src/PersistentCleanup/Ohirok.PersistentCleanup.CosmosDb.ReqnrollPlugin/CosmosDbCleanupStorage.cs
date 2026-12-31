@@ -42,7 +42,7 @@ public sealed class CosmosDbCleanupStorage : ICleanupStorage
 
     public async Task<List<CleanupRecord>> GetByStatusesAsync(
         IReadOnlyCollection<CleanupStatus> statuses,
-        string scope = null,
+        string? scope = null,
         CancellationToken ct = default)
     {
         if (statuses == null || statuses.Count == 0)
@@ -63,7 +63,7 @@ public sealed class CosmosDbCleanupStorage : ICleanupStorage
             .ToList();
     }
 
-    public async Task<CleanupRecord> GetByIdAsync(string id, CancellationToken ct = default)
+    public async Task<CleanupRecord?> GetByIdAsync(string id, CancellationToken ct = default)
     {
         var item = await TryReadAsync(id, ct);
         return item == null ? null : FromCosmos(item.Value.Item);
@@ -108,7 +108,7 @@ public sealed class CosmosDbCleanupStorage : ICleanupStorage
     public async Task UpdateStatusAsync(
         string id,
         CleanupStatus status,
-        string errorMessage = null,
+        string? errorMessage = null,
         int? attemptCount = null,
         CancellationToken ct = default)
     {
@@ -231,18 +231,18 @@ public sealed class CosmosDbCleanupStorage : ICleanupStorage
 
 internal class CosmosCleanupRecord
 {
-    public string id { get; set; } // Cosmos DB requires a lowercase 'id'; it is also the partition key
-    public string Scope { get; set; }
-    public string TypeName { get; set; }
-    public string MethodKey { get; set; }
-    public string Signature { get; set; }
-    public string ArgumentsJson { get; set; }
-    public string Description { get; set; }
+    public string id { get; set; } = string.Empty; // Cosmos DB requires a lowercase 'id'; it is also the partition key
+    public string Scope { get; set; } = string.Empty;
+    public string TypeName { get; set; } = string.Empty;
+    public string MethodKey { get; set; } = string.Empty;
+    public string Signature { get; set; } = string.Empty;
+    public string? ArgumentsJson { get; set; }
+    public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
     public int Status { get; set; }
     public DateTime? LastAttemptAt { get; set; }
     public int AttemptCount { get; set; }
     public int MaxRetries { get; set; }
-    public string ErrorMessage { get; set; }
+    public string? ErrorMessage { get; set; }
     public int Order { get; set; }
 }

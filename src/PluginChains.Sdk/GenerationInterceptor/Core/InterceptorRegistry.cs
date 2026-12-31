@@ -6,7 +6,7 @@ namespace Ohirok.GenerationInterceptor.Core;
 public static class InterceptorRegistry
 {
     private static readonly List<IGenerationInterceptor> _list = [];
-    private static IGenerationInterceptor[] _sorted;
+    private static IGenerationInterceptor[]? _sorted;
     private static readonly object _lock = new();
 
     public static void Register(IGenerationInterceptor interceptor)

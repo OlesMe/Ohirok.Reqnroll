@@ -25,7 +25,7 @@ public interface ICleanupService
     /// </summary>
     Task<string> AddAsync<T>(
         Expression<Action<T>> call,
-        string description = null,
+        string? description = null,
         int order = 10000,
         int? maxRetries = null,
         CancellationToken ct = default);
@@ -35,7 +35,7 @@ public interface ICleanupService
     /// </summary>
     Task<string> AddAsync(
         Expression<Action> call,
-        string description = null,
+        string? description = null,
         int order = 10000,
         int? maxRetries = null,
         CancellationToken ct = default);
@@ -90,7 +90,7 @@ public sealed class CleanupStatistics
 public sealed class CleanupService(
     ICustomBindingProvider bindingProvider,
     IObjectContainer container,
-    ICleanupStorage storage,
+    ICleanupStorage? storage,
     CleanupConfigBase config) : ICleanupService, ICleanupStorageManager
 {
     private enum Outcome { Success, Failed, Orphan, Skipped }
@@ -103,8 +103,8 @@ public sealed class CleanupService(
     readonly LateBoundStorageProxy<ICleanupStorage> _storageProxy = new(storage);
     readonly ConcurrentQueue<CleanupRecord> _buffer = new();
     readonly SemaphoreSlim _gate = new(1, 1);
-    ICleanupStorage _storage = storage;
-    ICleanupStorage _readyStorage;
+    ICleanupStorage? _storage = storage;
+    ICleanupStorage? _readyStorage;
 
     void ICleanupStorageManager.UseStorage(ICleanupStorage storage, StorageReplaceMode mode)
     {
@@ -121,14 +121,14 @@ public sealed class CleanupService(
             : config.Scope.Trim();
 
     /// <summary>Scope used for queries; null means "every scope".</summary>
-    private string QueryScope =>
+    private string? QueryScope =>
         config.Scope != null && config.Scope.Trim() == CleanupConfigBase.AllScopes ? null : RecordScope;
 
     // ---------------------------------------------------------------- registration
 
     public Task<string> AddAsync<T>(
         Expression<Action<T>> call,
-        string description = null,
+        string? description = null,
         int order = 10000,
         int? maxRetries = null,
         CancellationToken ct = default)
@@ -141,7 +141,7 @@ public sealed class CleanupService(
 
     public Task<string> AddAsync(
         Expression<Action> call,
-        string description = null,
+        string? description = null,
         int order = 10000,
         int? maxRetries = null,
         CancellationToken ct = default)
@@ -156,7 +156,7 @@ public sealed class CleanupService(
     }
 
     private async Task<string> AddRecordAsync(
-        MethodCallExpression methodCall, string description, int order, int? maxRetries, CancellationToken ct)
+        MethodCallExpression methodCall, string? description, int order, int? maxRetries, CancellationToken ct)
     {
         var record = BuildRecord(methodCall, description, order, maxRetries);
 
@@ -173,7 +173,7 @@ public sealed class CleanupService(
         return record.Id;
     }
 
-    private CleanupRecord BuildRecord(MethodCallExpression methodCall, string description, int order, int? maxRetries)
+    private CleanupRecord BuildRecord(MethodCallExpression methodCall, string? description, int order, int? maxRetries)
     {
         var method = methodCall.Method;
 
@@ -203,7 +203,7 @@ public sealed class CleanupService(
         {
             Id = Guid.NewGuid().ToString("N"),
             Scope = RecordScope,
-            TypeName = method.DeclaringType?.FullName,
+            TypeName = method.DeclaringType!.FullName!,
             MethodKey = GetKey(method),
             Signature = GetSignature(method),
             ArgumentsJson = argumentsJson,
@@ -349,7 +349,7 @@ public sealed class CleanupService(
         }
 
         var maxAttempts = Math.Max(1, record.MaxRetries);
-        string lastError = null;
+        string? lastError = null;
 
         for (var attempt = 1; attempt <= maxAttempts; attempt++)
         {
@@ -416,7 +416,7 @@ public sealed class CleanupService(
     /// Returns the storage, initialized exactly once and with buffered records flushed,
     /// or null when no storage is configured yet.
     /// </summary>
-    private async Task<ICleanupStorage> EnsureReadyAsync(CancellationToken ct)
+    private async Task<ICleanupStorage?> EnsureReadyAsync(CancellationToken ct)
     {
         var s = _storage;
         if (s == null)
@@ -495,7 +495,7 @@ public sealed class CleanupService(
     private static string GetKey(MethodInfo method)
     {
         var key = method.GetCustomAttribute<CleanupAttribute>()?.Key;
-        return string.IsNullOrEmpty(key) ? method.Name : key;
+        return key is { Length: > 0 } ? key : method.Name;
     }
 
     private static string GetSignature(MethodInfo method) =>
@@ -512,7 +512,7 @@ public sealed class CleanupService(
         return methods;
     }
 
-    private static MethodInfo FindMethod(IReadOnlyList<MethodInfo> methods, CleanupRecord record)
+    private static MethodInfo? FindMethod(IReadOnlyList<MethodInfo> methods, CleanupRecord record)
     {
         foreach (var method in methods)
         {
@@ -523,7 +523,7 @@ public sealed class CleanupService(
         return null;
     }
 
-    private static object[] DeserializeArgs(string json, ParameterInfo[] parameters)
+    private static object?[] DeserializeArgs(string? json, ParameterInfo[] parameters)
     {
         if (string.IsNullOrEmpty(json) || parameters.Length == 0)
             return [];

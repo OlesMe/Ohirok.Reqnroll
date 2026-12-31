@@ -25,7 +25,7 @@ public static class ChainExtensions
         this IObjectContainer container,
         int order = 0,
         DuplicateBehavior duplicateBehavior = DuplicateBehavior.Replace,
-        Func<IObjectContainer, bool> when = null)
+        Func<IObjectContainer, bool>? when = null)
         where TInterface : class
         where TBase : class, TInterface
         where TLink : class, TInterface
@@ -54,9 +54,9 @@ public static class ChainExtensions
         this IObjectContainer container,
         Func<TInterface, IObjectContainer, TInterface> factory,
         int order = 0,
-        string name = null,
+        string? name = null,
         DuplicateBehavior duplicateBehavior = DuplicateBehavior.Replace,
-        Func<IObjectContainer, bool> when = null)
+        Func<IObjectContainer, bool>? when = null)
         where TInterface : class
         where TBase : class, TInterface
     {
@@ -73,7 +73,7 @@ public static class ChainExtensions
     public static void RegisterChainLinkIfNotExists<TInterface, TBase, TLink>(
         this IObjectContainer container,
         int order = 0,
-        Func<IObjectContainer, bool> when = null)
+        Func<IObjectContainer, bool>? when = null)
         where TInterface : class
         where TBase : class, TInterface
         where TLink : class, TInterface
@@ -82,7 +82,7 @@ public static class ChainExtensions
     public static void AddChainLink<TInterface, TBase, TLink>(
         this IObjectContainer container,
         int order = 0,
-        Func<IObjectContainer, bool> when = null)
+        Func<IObjectContainer, bool>? when = null)
         where TInterface : class
         where TBase : class, TInterface
         where TLink : class, TInterface

@@ -87,7 +87,7 @@ public sealed class PostgreSqlCleanupStorage : ICleanupStorage
 
     public async Task<List<CleanupRecord>> GetByStatusesAsync(
         IReadOnlyCollection<CleanupStatus> statuses,
-        string scope = null,
+        string? scope = null,
         CancellationToken ct = default)
     {
         if (statuses == null || statuses.Count == 0)
@@ -110,7 +110,7 @@ public sealed class PostgreSqlCleanupStorage : ICleanupStorage
         return await ReadRecordsAsync(command, ct);
     }
 
-    public async Task<CleanupRecord> GetByIdAsync(string id, CancellationToken ct = default)
+    public async Task<CleanupRecord?> GetByIdAsync(string id, CancellationToken ct = default)
     {
         using var connection = new NpgsqlConnection(_connectionString);
         await connection.OpenAsync(ct);
@@ -155,7 +155,7 @@ public sealed class PostgreSqlCleanupStorage : ICleanupStorage
     public async Task UpdateStatusAsync(
         string id,
         CleanupStatus status,
-        string errorMessage = null,
+        string? errorMessage = null,
         int? attemptCount = null,
         CancellationToken ct = default)
     {

@@ -28,13 +28,13 @@ public interface ICleanupStorage
     /// </param>
     Task<List<CleanupRecord>> GetByStatusesAsync(
         IReadOnlyCollection<CleanupStatus> statuses,
-        string scope = null,
+        string? scope = null,
         CancellationToken ct = default);
 
     /// <summary>
     /// Get a specific record by ID, or <c>null</c> if it does not exist.
     /// </summary>
-    Task<CleanupRecord> GetByIdAsync(string id, CancellationToken ct = default);
+    Task<CleanupRecord?> GetByIdAsync(string id, CancellationToken ct = default);
 
     /// <summary>
     /// Atomically claim a record for execution: set its status to <see cref="CleanupStatus.Processing"/>
@@ -57,7 +57,7 @@ public interface ICleanupStorage
     Task UpdateStatusAsync(
         string id,
         CleanupStatus status,
-        string errorMessage = null,
+        string? errorMessage = null,
         int? attemptCount = null,
         CancellationToken ct = default);
 

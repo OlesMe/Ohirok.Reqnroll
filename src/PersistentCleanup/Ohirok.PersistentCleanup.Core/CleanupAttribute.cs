@@ -9,7 +9,7 @@ namespace Ohirok.PersistentCleanup;
 /// Inherits from CustomBindingAttribute for automatic discovery.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
-public sealed class CleanupAttribute(string key = null) : CustomBindingAttribute()
+public sealed class CleanupAttribute(string? key = null) : CustomBindingAttribute()
 {
     /// <summary>
     /// Optional key of this cleanup method, unique within its class and parameter list.

@@ -80,7 +80,7 @@ internal static class Invoke
         var def = ctx.ScenarioDefinition;
         AddGherkinTags(list, ctx.GenerationContext.Feature.Tags);
         if (def.Rule != null) AddGherkinTags(list, def.Rule.Tags);
-        IEnumerable<Step> steps;
+        IEnumerable<Step>? steps;
         if (def.IsScenarioOutline)
         {
             AddGherkinTags(list, def.ScenarioOutline.Tags);
@@ -115,7 +115,7 @@ internal static class Invoke
         return list;
     }
 
-    private static void AddGherkinTags(List<string> list, IEnumerable<Tag> tags)
+    private static void AddGherkinTags(List<string> list, IEnumerable<Tag>? tags)
     {
         if (tags == null) return;
         foreach (var t in tags)
@@ -128,7 +128,7 @@ internal static class Invoke
         }
     }
 
-    private static void AddStepHashtags(List<string> list, TestClassGenerationContext genCtx, IEnumerable<Step> steps)
+    private static void AddStepHashtags(List<string> list, TestClassGenerationContext genCtx, IEnumerable<Step>? steps)
     {
         if (steps == null) return;
         foreach (var step in steps)

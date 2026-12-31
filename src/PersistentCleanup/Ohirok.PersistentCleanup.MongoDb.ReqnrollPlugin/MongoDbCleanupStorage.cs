@@ -35,7 +35,7 @@ public sealed class MongoDbCleanupStorage : ICleanupStorage
 
     public async Task<List<CleanupRecord>> GetByStatusesAsync(
         IReadOnlyCollection<CleanupStatus> statuses,
-        string scope = null,
+        string? scope = null,
         CancellationToken ct = default)
     {
         if (statuses == null || statuses.Count == 0)
@@ -53,7 +53,7 @@ public sealed class MongoDbCleanupStorage : ICleanupStorage
         return records.Select(FromMongo).ToList();
     }
 
-    public async Task<CleanupRecord> GetByIdAsync(string id, CancellationToken ct = default)
+    public async Task<CleanupRecord?> GetByIdAsync(string id, CancellationToken ct = default)
     {
         var record = await _collection.Find(r => r.Id == id).FirstOrDefaultAsync(ct);
         return record == null ? null : FromMongo(record);
@@ -85,7 +85,7 @@ public sealed class MongoDbCleanupStorage : ICleanupStorage
     public async Task UpdateStatusAsync(
         string id,
         CleanupStatus status,
-        string errorMessage = null,
+        string? errorMessage = null,
         int? attemptCount = null,
         CancellationToken ct = default)
     {
@@ -160,14 +160,14 @@ public sealed class MongoDbCleanupStorage : ICleanupStorage
 internal class MongoCleanupRecord
 {
     [BsonId]
-    public string Id { get; set; }
+    public string Id { get; set; } = string.Empty;
 
-    public string Scope { get; set; }
-    public string TypeName { get; set; }
-    public string MethodKey { get; set; }
-    public string Signature { get; set; }
-    public string ArgumentsJson { get; set; }
-    public string Description { get; set; }
+    public string Scope { get; set; } = string.Empty;
+    public string TypeName { get; set; } = string.Empty;
+    public string MethodKey { get; set; } = string.Empty;
+    public string Signature { get; set; } = string.Empty;
+    public string? ArgumentsJson { get; set; }
+    public string? Description { get; set; }
 
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime CreatedAt { get; set; }
@@ -179,6 +179,6 @@ internal class MongoCleanupRecord
 
     public int AttemptCount { get; set; }
     public int MaxRetries { get; set; }
-    public string ErrorMessage { get; set; }
+    public string? ErrorMessage { get; set; }
     public int Order { get; set; }
 }

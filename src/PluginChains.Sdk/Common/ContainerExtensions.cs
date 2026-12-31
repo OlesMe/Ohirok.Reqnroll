@@ -4,7 +4,7 @@ namespace Ohirok.PluginChains.Common;
 
 public static class ContainerExtensions
 {
-    public static bool TryResolve<T>(this IObjectContainer container, out T value)
+    public static bool TryResolve<T>(this IObjectContainer container, [MaybeNullWhen(false)] out T value)
     {
         if (container.IsRegistered<T>())
         {
@@ -15,7 +15,7 @@ public static class ContainerExtensions
         return false;
     }
 
-    public static bool TryResolve<T>(this IObjectContainer container, string name, out T value)
+    public static bool TryResolve<T>(this IObjectContainer container, string name, [MaybeNullWhen(false)] out T value)
     {
         if (container.IsRegistered<T>(name))
         {
