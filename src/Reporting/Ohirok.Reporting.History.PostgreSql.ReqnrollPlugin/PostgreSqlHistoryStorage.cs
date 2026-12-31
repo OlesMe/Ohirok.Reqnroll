@@ -46,8 +46,8 @@ namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin
         /// <summary>Upserts by RunId (Option A): when <paramref name="snapshot"/>.RunId is
         /// non-null and a row with the same RunId already exists, the two are merged (see
         /// <see cref="ReportHistorySnapshotMerger"/>) and that row is UPDATEd in place instead of a second
-        /// row being INSERTed. The SELECT-merge-UPDATE/INSERT sequence runs inside one transaction so a
-        /// concurrent writer can't interleave between the lookup and the write.</summary>
+        /// row being INSERTed. The sequence runs in one transaction that keeps other writers out of the table:
+        /// jobs of one pipeline save their part of the same run at the same time.</summary>
         public async Task SaveRunAsync(ReportHistoryRunSnapshot snapshot, CancellationToken ct = default)
         {
             using var connection = new NpgsqlConnection(_connectionString);
@@ -59,6 +59,9 @@ namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin
 
             if (snapshot.RunId != null)
             {
+                using (var lockCommand = new NpgsqlCommand(@"LOCK TABLE ""ReportHistoryRuns"" IN SHARE ROW EXCLUSIVE MODE", connection, transaction))
+                    await lockCommand.ExecuteNonQueryAsync(ct);
+
                 var selectSql = @"
                     SELECT ""Id"", ""RunAt"", ""RunId"", ""RunUrl"", ""ScenariosJson"" FROM ""ReportHistoryRuns""
                     WHERE ""RunId"" = @RunId
@@ -88,7 +91,7 @@ namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin
 
                 using var updateCommand = new NpgsqlCommand(updateSql, connection, transaction);
                 updateCommand.Parameters.AddWithValue("@Id", existingId.Value);
-                updateCommand.Parameters.AddWithValue("@RunAt", merged.RunAt);
+                updateCommand.Parameters.AddWithValue("@RunAt", merged.RunAt.ToUniversalTime());
                 updateCommand.Parameters.AddWithValue("@RunId", (object?)merged.RunId ?? DBNull.Value);
                 updateCommand.Parameters.AddWithValue("@RunUrl", (object?)merged.RunUrl ?? DBNull.Value);
                 updateCommand.Parameters.AddWithValue("@ScenariosJson", JsonSerializer.Serialize(merged.Scenarios));
@@ -103,7 +106,7 @@ namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin
                 ";
 
                 using var insertCommand = new NpgsqlCommand(insertSql, connection, transaction);
-                insertCommand.Parameters.AddWithValue("@RunAt", snapshot.RunAt);
+                insertCommand.Parameters.AddWithValue("@RunAt", snapshot.RunAt.ToUniversalTime());
                 insertCommand.Parameters.AddWithValue("@RunId", (object?)snapshot.RunId ?? DBNull.Value);
                 insertCommand.Parameters.AddWithValue("@RunUrl", (object?)snapshot.RunUrl ?? DBNull.Value);
                 insertCommand.Parameters.AddWithValue("@ScenariosJson", JsonSerializer.Serialize(snapshot.Scenarios));

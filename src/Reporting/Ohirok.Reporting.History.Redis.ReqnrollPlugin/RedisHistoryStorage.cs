@@ -8,6 +8,7 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
         private readonly ConnectionMultiplexer _redis;
         private readonly IDatabase _db;
         private readonly string _runsKey;
+        private readonly string _lockKey;
 
         public RedisHistoryStorage(string connectionString, string keyPrefix = "reporthistory:", int database = 0)
         {
@@ -17,6 +18,7 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
             _redis = ConnectionMultiplexer.Connect(connectionString);
             _db = _redis.GetDatabase(database);
             _runsKey = $"{keyPrefix}runs";
+            _lockKey = $"{keyPrefix}lock";
         }
 
         public Task InitializeAsync(CancellationToken ct = default)
@@ -33,6 +35,29 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
         /// because it only runs once per formatter-process save, not per read (<see
         /// cref="GetRecentRunsAsync"/> stays a cheap bounded-rank range read).</summary>
         public async Task SaveRunAsync(ReportHistoryRunSnapshot snapshot, CancellationToken ct = default)
+        {
+            // Jobs of one pipeline save their part of the same run at the same time. The lock ends by itself when its
+            // owner dies.
+            var owner = Guid.NewGuid().ToString("N");
+            var giveUp = DateTime.UtcNow.AddSeconds(30);
+            while (!await _db.LockTakeAsync(_lockKey, owner, TimeSpan.FromSeconds(30)))
+            {
+                if (DateTime.UtcNow > giveUp)
+                    throw new TimeoutException("Other writers kept the report history locked for 30 seconds.");
+                await Task.Delay(50, ct);
+            }
+
+            try
+            {
+                await SaveLockedAsync(snapshot);
+            }
+            finally
+            {
+                await _db.LockReleaseAsync(_lockKey, owner);
+            }
+        }
+
+        private async Task SaveLockedAsync(ReportHistoryRunSnapshot snapshot)
         {
             RedisValue? existingMember = null;
             ReportHistoryRunSnapshot? existingSnapshot = null;
@@ -84,7 +109,8 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
                 {
                     ScenarioKey = s.ScenarioKey,
                     ScenarioName = s.ScenarioName,
-                    Outcome = (int)s.Outcome
+                    Outcome = (int)s.Outcome,
+                    SnapshotJson = s.SnapshotJson
                 })]
             };
         }
@@ -100,7 +126,8 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
                 {
                     ScenarioKey = s.ScenarioKey,
                     ScenarioName = s.ScenarioName,
-                    Outcome = (RunOutcome)s.Outcome
+                    Outcome = (RunOutcome)s.Outcome,
+                    SnapshotJson = s.SnapshotJson
                 })]
             };
         }
@@ -137,6 +164,7 @@ namespace Ohirok.Reporting.History.Redis.ReqnrollPlugin
             public string ScenarioKey { get; set; }
             public string ScenarioName { get; set; }
             public int Outcome { get; set; }
+            public string? SnapshotJson { get; set; }
         }
     }
 }
