@@ -7,58 +7,37 @@ public enum AttributeTarget
 }
 
 /// <summary>An attribute to put on the generated test method or class.</summary>
-public sealed class RunnerAttribute
+public sealed class RunnerAttribute(AttributeTarget target, string name, string? argument = null, string? typeArgument = null)
 {
-    public RunnerAttribute(AttributeTarget target, string name, string? argument = null, string? typeArgument = null)
-    {
-        Target = target;
-        Name = name;
-        Argument = argument;
-        TypeArgument = typeArgument;
-    }
-
-    public AttributeTarget Target { get; }
+    public AttributeTarget Target { get; } = target;
 
     /// <summary>The full name of the attribute class, with <c>Attribute</c>.</summary>
-    public string Name { get; }
+    public string Name { get; } = name;
 
     /// <summary>The string argument of the attribute, if it has one.</summary>
-    public string? Argument { get; }
+    public string? Argument { get; } = argument;
 
     /// <summary>The type argument of a generic attribute (<c>ParallelLimiter&lt;T&gt;</c>), if it has one.</summary>
-    public string? TypeArgument { get; }
+    public string? TypeArgument { get; } = typeArgument;
 }
 
 /// <summary>A limiter type to generate next to the test class, for one scenario with rows.</summary>
-public sealed class ScenarioLimiter
+public sealed class ScenarioLimiter(string name, int limit)
 {
-    public ScenarioLimiter(string name, int limit)
-    {
-        Name = name;
-        Limit = limit;
-    }
-
-    public string Name { get; }
-    public int Limit { get; }
+    public string Name { get; } = name;
+    public int Limit { get; } = limit;
 }
 
 /// <summary>What the unit test provider needs to carry out a plan.</summary>
-public sealed class RunnerExpression
+public sealed class RunnerExpression(IReadOnlyList<RunnerAttribute> attributes, ScenarioLimiter? scenarioLimiter, bool exclusiveCollection)
 {
-    public RunnerExpression(IReadOnlyList<RunnerAttribute> attributes, ScenarioLimiter? scenarioLimiter, bool exclusiveCollection)
-    {
-        Attributes = attributes;
-        ScenarioLimiter = scenarioLimiter;
-        ExclusiveCollection = exclusiveCollection;
-    }
-
-    public IReadOnlyList<RunnerAttribute> Attributes { get; }
+    public IReadOnlyList<RunnerAttribute> Attributes { get; } = attributes;
 
     /// <summary>TUnit: a limiter type for the scenario, to generate in the namespace of the test class.</summary>
-    public ScenarioLimiter? ScenarioLimiter { get; }
+    public ScenarioLimiter? ScenarioLimiter { get; } = scenarioLimiter;
 
     /// <summary>xUnit: a collection definition that switches parallelization off, to generate in the namespace of the test class.</summary>
-    public bool ExclusiveCollection { get; }
+    public bool ExclusiveCollection { get; } = exclusiveCollection;
 }
 
 /// <summary>

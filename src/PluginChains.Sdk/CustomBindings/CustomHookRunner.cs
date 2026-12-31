@@ -19,6 +19,10 @@ public static class CustomHookRunner
     private static readonly MethodInfo RegisterTypeAs = typeof(IObjectContainer).GetMethod(nameof(IObjectContainer.RegisterTypeAs))!;
 
     /// <summary>Runs the hooks registered for <paramref name="eventKey"/>.</summary>
+    /// <param name="provider">Knows the hooks of the binding classes.</param>
+    /// <param name="eventKey">The event, as the hook attribute names it.</param>
+    /// <param name="container">Creates the binding classes and fills the other parameters of the hooks.</param>
+    /// <param name="context">What the event is about; given to a hook that has a parameter of this type.</param>
     /// <param name="buildStates">The states the hooks' filters are matched against (see <see cref="FilterHelper"/>);
     /// called once, and only if a hook has filters. <see cref="CustomHookStates"/> builds the usual ones.</param>
     /// <param name="accept">An extra condition on a hook, checked before its filters (for example a property of the

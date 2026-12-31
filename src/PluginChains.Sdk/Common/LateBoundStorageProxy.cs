@@ -6,22 +6,15 @@ namespace Ohirok.PluginChains.Common;
 /// and Ohirok.Reporting.History's IReportHistoryStorageManager, which each wrap one of these around their
 /// own public-facing proxy type.
 /// </summary>
-public sealed class LateBoundStorageProxy<TStorage> where TStorage : class
+public sealed class LateBoundStorageProxy<TStorage>(TStorage? initial = null) where TStorage : class
 {
-    private TStorage? _current;
-
-    public LateBoundStorageProxy(TStorage? initial = null)
-    {
-        _current = initial;
-    }
-
-    public TStorage? Current => _current;
+    public TStorage? Current { get; private set; } = initial;
 
     public void UseStorage(TStorage storage, StorageReplaceMode mode)
     {
-        if (_current == null)
+        if (Current == null)
         {
-            _current = storage;
+            Current = storage;
             return;
         }
 
@@ -30,7 +23,7 @@ public sealed class LateBoundStorageProxy<TStorage> where TStorage : class
             case StorageReplaceMode.ThrowIfExists:
                 throw new InvalidOperationException($"A {typeof(TStorage).Name} implementation is already configured.");
             case StorageReplaceMode.Replace:
-                _current = storage;
+                Current = storage;
                 break;
             case StorageReplaceMode.IgnoreIfExists:
                 break;

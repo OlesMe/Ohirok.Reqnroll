@@ -53,6 +53,5 @@ public static class InterceptorRegistry
             _list.Clear();
             _sorted = null;
         }
-        Invoke.Invalidate();
     }
 }

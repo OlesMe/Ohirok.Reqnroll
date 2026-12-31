@@ -26,6 +26,7 @@ public interface ICleanupStorage
     /// <c>null</c> = records of every scope; otherwise only records with exactly this scope
     /// (the empty string is the scope of records saved without a scope).
     /// </param>
+    /// <param name="ct">Cancels the reading.</param>
     Task<List<CleanupRecord>> GetByStatusesAsync(
         IReadOnlyCollection<CleanupStatus> statuses,
         string? scope = null,
@@ -72,10 +73,11 @@ public interface ICleanupStorage
     /// <param name="olderThan">Delete only records created before this moment (UTC).</param>
     /// <param name="status">Delete only records with this status.</param>
     /// <param name="scope"><c>null</c> = every scope; otherwise only this exact scope.</param>
+    /// <param name="ct">Cancels the deletion.</param>
     /// <returns>Number of deleted records.</returns>
     Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default);
 }

@@ -19,7 +19,7 @@ internal static class StepRetry
 
     public static bool IsMarked(ScenarioContext sc) => sc.TryGetValue<Mark>(out _);
 
-    public static RetryContext TakeMarked(ScenarioContext sc)
+    public static RetryContext? TakeMarked(ScenarioContext sc)
     {
         if (!sc.TryGetValue<Mark>(out var mark)) return null;
         sc.Remove(typeof(Mark).FullName);

@@ -6,8 +6,6 @@ namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin;
 
 public sealed class MongoDbHistoryStorage : IReportHistoryStorage
 {
-    private readonly IMongoClient _client;
-    private readonly IMongoDatabase _database;
     private readonly IMongoCollection<MongoHistoryRun> _collection;
 
     public MongoDbHistoryStorage(
@@ -18,9 +16,7 @@ public sealed class MongoDbHistoryStorage : IReportHistoryStorage
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new ArgumentException("Connection string cannot be empty", nameof(connectionString));
 
-        _client = new MongoClient(connectionString);
-        _database = _client.GetDatabase(databaseName);
-        _collection = _database.GetCollection<MongoHistoryRun>(collectionName);
+        _collection = new MongoClient(connectionString).GetDatabase(databaseName).GetCollection<MongoHistoryRun>(collectionName);
     }
 
     public async Task InitializeAsync(CancellationToken ct = default)
@@ -131,8 +127,8 @@ internal class MongoHistoryRun
 
 internal class MongoHistoryScenarioOutcome
 {
-    public string ScenarioKey { get; set; }
-    public string ScenarioName { get; set; }
+    public string ScenarioKey { get; set; } = string.Empty;
+    public string ScenarioName { get; set; } = string.Empty;
     public int Outcome { get; set; }
     public string? SnapshotJson { get; set; }
 }

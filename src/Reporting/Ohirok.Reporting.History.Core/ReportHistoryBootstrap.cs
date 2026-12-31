@@ -14,15 +14,15 @@ public static class ReportHistoryBootstrap
 
             // Not async: Reqnroll does not wait for this handler, and the formatter takes the storage right after it.
             runtimePluginEvents.CustomizeGlobalDependencies += (_, args) =>
-        {
-            TConfig config;
-            try { config = ReportHistoryConfigHelper.GetConfig<TConfig>(); }
-            catch { config = new TConfig(); }
+            {
+                TConfig config;
+                try { config = ReportHistoryConfigHelper.GetConfig<TConfig>(); }
+                catch { config = new TConfig(); }
 
-            if (!config.Enabled) return;
+                if (!config.Enabled) return;
 
                 var storage = storageFactory == null ? null : new DeferredHistoryStorage(() => storageFactory(config));
-            args.ObjectContainer.RegisterInstanceAs<IReportHistoryStorage>(new ReportHistoryStorageProxy(storage));
-        };
+                args.ObjectContainer.RegisterInstanceAs<IReportHistoryStorage>(new ReportHistoryStorageProxy(storage));
+            };
     }
 }

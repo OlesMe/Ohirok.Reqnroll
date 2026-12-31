@@ -16,5 +16,5 @@ public sealed class CleanupAttribute(string? key = null) : CustomBindingAttribut
     /// If not specified, the method name is used.
     /// A manual key keeps already persisted records valid when the method is renamed.
     /// </summary>
-    public string Key { get; } = key;
+    public string? Key { get; } = key;
 }

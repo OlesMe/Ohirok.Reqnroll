@@ -206,7 +206,7 @@ public sealed class SqliteCleanupStorage : ICleanupStorage
     public async Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default)
     {
         using var connection = new SqliteConnection(_connectionString);
@@ -233,7 +233,7 @@ public sealed class SqliteCleanupStorage : ICleanupStorage
     private static DateTime ParseIso(string value) =>
         DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
 
-    private static object Db(string value) => value ?? (object)DBNull.Value;
+    private static object Db(string? value) => value ?? (object)DBNull.Value;
 
     private static CleanupRecord MapRecord(IDataReader reader)
     {

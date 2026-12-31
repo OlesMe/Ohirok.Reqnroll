@@ -8,9 +8,9 @@ namespace Ohirok.PersistentCleanup.MongoDb.ReqnrollPlugin;
 
 public sealed class MongoDbPersistentCleanupPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        PersistentCleanupBootstrap.Setup<MongoDbCleanupConfig>(e,
+        PersistentCleanupBootstrap.Setup<MongoDbCleanupConfig>(runtimePluginEvents,
             cfg => new MongoDbCleanupStorage(cfg.ConnectionString, cfg.DatabaseName, cfg.CollectionName));
     }
 }

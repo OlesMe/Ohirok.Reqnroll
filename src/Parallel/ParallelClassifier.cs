@@ -13,20 +13,12 @@ public enum ParallelSource
 
 /// <summary>What applies to one scenario: the kind, and for <see cref="ParallelKind.Max"/> and
 /// <see cref="ParallelKind.Group"/> the limit.</summary>
-public sealed class ParallelPlan
+public sealed class ParallelPlan(ParallelKind kind, int max, string? group, ParallelSource source)
 {
-    public ParallelPlan(ParallelKind kind, int max, string? group, ParallelSource source)
-    {
-        Kind = kind;
-        Max = max;
-        Group = group;
-        Source = source;
-    }
-
-    public ParallelKind Kind { get; }
-    public int Max { get; }
-    public string? Group { get; }
-    public ParallelSource Source { get; }
+    public ParallelKind Kind { get; } = kind;
+    public int Max { get; } = max;
+    public string? Group { get; } = group;
+    public ParallelSource Source { get; } = source;
 }
 
 /// <summary>
@@ -52,7 +44,7 @@ public sealed class ParallelClassifier
         }
 
         // The limiter type of a group is named after it, with - and _ the same.
-        foreach (var same in section.Groups.Keys.GroupBy(RunnerMode.Identifier).Where(g => g.Count() > 1))
+        if (section.Groups.Keys.GroupBy(RunnerMode.Identifier).FirstOrDefault(g => g.Count() > 1) is { } same)
             throw new InvalidOperationException(
                 $"The groups {string.Join(" and ", same.Select(name => $"\"{name}\""))} in parallel.groups differ only in - and _, which name the same type.");
 
@@ -116,7 +108,7 @@ public sealed class ParallelClassifier
     {
         try
         {
-            return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         }
         catch (ArgumentException ex)
         {

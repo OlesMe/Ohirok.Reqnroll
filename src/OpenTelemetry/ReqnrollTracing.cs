@@ -26,14 +26,14 @@ public static class OhirokTracing
 /// Reqnroll context objects they belong to, never through <see cref="Activity.Current"/>, so features and scenarios
 /// running in parallel on any thread end up in the right place.
 /// </summary>
-internal sealed class ReqnrollTracing
+internal sealed class ReqnrollTracing(OpenTelemetrySection config)
 {
     private static readonly ActivitySource Source =
         new(OhirokTracing.ActivitySourceName, typeof(ReqnrollTracing).Assembly.GetName().Version?.ToString());
 
     private static readonly object NoContextManager = new();
 
-    private readonly TracerProvider? _provider;
+    private readonly TracerProvider? _provider = BuildProvider(config);
     private readonly object _runLock = new();
     private DateTime? _runStartedAt;
     private Activity? _run;
@@ -51,13 +51,7 @@ internal sealed class ReqnrollTracing
         public int FailedScenarios;
     }
 
-    private readonly string? _traceUrl;
-
-    public ReqnrollTracing(OpenTelemetrySection config)
-    {
-        _provider = BuildProvider(config);
-        _traceUrl = string.IsNullOrWhiteSpace(config.TraceUrl) ? null : config.TraceUrl;
-    }
+    private readonly string? _traceUrl = string.IsNullOrWhiteSpace(config.TraceUrl) ? null : config.TraceUrl;
 
     // ---------------------------------------------------------------- test run
 

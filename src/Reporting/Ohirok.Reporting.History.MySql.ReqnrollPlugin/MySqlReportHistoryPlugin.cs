@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.MySql.ReqnrollPlugin;
 
 public sealed class MySqlReportHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<MySqlHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<MySqlHistoryConfig>(runtimePluginEvents,
             cfg => new MySqlHistoryStorage(cfg.ConnectionString, cfg.AutoCreateDb));
     }
 }

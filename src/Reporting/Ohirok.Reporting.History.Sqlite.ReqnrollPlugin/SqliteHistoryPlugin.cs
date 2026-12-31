@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.Sqlite.ReqnrollPlugin;
 
 public sealed class SqliteHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<SqliteHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<SqliteHistoryConfig>(runtimePluginEvents,
             cfg => new SqliteHistoryStorage(cfg.DbPath, cfg.AutoCreateDb));
     }
 }

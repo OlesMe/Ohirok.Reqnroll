@@ -4,13 +4,11 @@ namespace Ohirok.XFail.ReqnrollPlugin;
 
 public static class XFailOptions
 {
-    private static IXFailExceptionFactory _factory = new DefaultXFailExceptionFactory();
-
     public static IXFailExceptionFactory ExceptionFactory
     {
-        get => _factory;
-        set => _factory = value ?? throw new ArgumentNullException(nameof(value));
-    }
+        get;
+        set => field = value ?? throw new ArgumentNullException(nameof(value));
+    } = new DefaultXFailExceptionFactory();
 
     /// <summary>
     /// Sets custom exception types for XFail failures.

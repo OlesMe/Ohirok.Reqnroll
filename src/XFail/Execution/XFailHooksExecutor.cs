@@ -34,7 +34,7 @@ internal static class XFailHooksExecutor
 
     private static string? ExtractXFailTagValue(string tag)
     {
-        int sep = tag.IndexOf(':');
+        var sep = tag.IndexOf(':');
         if (sep < 0) return null;
         var prefix = tag.Substring(0, sep);
         if (EqIgnCase(prefix, "xfail") || EqIgnCase(prefix, "expectfail") || EqIgnCase(prefix, "expect-fail") ||
@@ -46,7 +46,7 @@ internal static class XFailHooksExecutor
     private static bool EqIgnCase(string a, string b)
     {
         if (a.Length != b.Length) return false;
-        for (int i = 0; i < a.Length; i++)
+        for (var i = 0; i < a.Length; i++)
             if ((a[i] | 0x20) != (b[i] | 0x20)) return false;
         return true;
     }

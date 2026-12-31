@@ -136,7 +136,7 @@ internal sealed class RetryGeneratorInterceptor : FluentInterceptor
         return list;
     }
 
-    private static void AddTags(List<string> list, IEnumerable<Tag> tags)
+    private static void AddTags(List<string> list, IEnumerable<Tag>? tags)
     {
         if (tags == null) return;
         foreach (var t in tags)
@@ -182,7 +182,7 @@ internal sealed class RetryGeneratorInterceptor : FluentInterceptor
     private static bool EqIgnCase(string a, string b)
     {
         if (a.Length != b.Length) return false;
-        for (int i = 0; i < a.Length; i++)
+        for (var i = 0; i < a.Length; i++)
             if ((a[i] | 0x20) != (b[i] | 0x20)) return false;
         return true;
     }

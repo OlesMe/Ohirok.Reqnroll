@@ -68,7 +68,7 @@ public sealed class RedisHistoryStorage : IReportHistoryStorage, IDisposable
             foreach (var member in allMembers)
             {
                 var candidate = JsonSerializer.Deserialize<RedisHistoryRun>(member.ToString());
-                if (candidate.RunId == snapshot.RunId)
+                if (candidate != null && candidate.RunId == snapshot.RunId)
                 {
                     existingMember = member;
                     existingSnapshot = FromRedisRun(candidate);
@@ -140,7 +140,8 @@ public sealed class RedisHistoryStorage : IReportHistoryStorage, IDisposable
         foreach (var entry in entries)
         {
             var payload = JsonSerializer.Deserialize<RedisHistoryRun>(entry.ToString());
-            runs.Add(FromRedisRun(payload));
+            if (payload != null)
+                runs.Add(FromRedisRun(payload));
         }
 
         return runs;
@@ -153,7 +154,7 @@ public sealed class RedisHistoryStorage : IReportHistoryStorage, IDisposable
 
     private sealed class RedisHistoryRun
     {
-        public string RunAt { get; set; }
+        public string RunAt { get; set; } = string.Empty;
         public string? RunId { get; set; }
         public string? RunUrl { get; set; }
         public List<RedisHistoryScenarioOutcome> Scenarios { get; set; } = [];
@@ -161,8 +162,8 @@ public sealed class RedisHistoryStorage : IReportHistoryStorage, IDisposable
 
     private sealed class RedisHistoryScenarioOutcome
     {
-        public string ScenarioKey { get; set; }
-        public string ScenarioName { get; set; }
+        public string ScenarioKey { get; set; } = string.Empty;
+        public string ScenarioName { get; set; } = string.Empty;
         public int Outcome { get; set; }
             public string? SnapshotJson { get; set; }
     }

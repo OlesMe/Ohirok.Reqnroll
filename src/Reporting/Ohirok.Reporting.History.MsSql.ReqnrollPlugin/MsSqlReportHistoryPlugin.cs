@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.MsSql.ReqnrollPlugin;
 
 public sealed class MsSqlReportHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<MsSqlHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<MsSqlHistoryConfig>(runtimePluginEvents,
             cfg => new MsSqlHistoryStorage(cfg.ConnectionString, cfg.AutoCreateDb));
     }
 }

@@ -13,7 +13,7 @@ public sealed class CosmosDbCleanupStorage : ICleanupStorage
     private readonly CosmosClient _client;
     private readonly string _databaseId;
     private readonly string _containerId;
-    private Container _container;
+    private Container? _container;
 
     public CosmosDbCleanupStorage(
         string connectionString,
@@ -141,7 +141,7 @@ public sealed class CosmosDbCleanupStorage : ICleanupStorage
     public async Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default)
     {
         var conditions = new List<string>();

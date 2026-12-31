@@ -1,6 +1,5 @@
 using Ohirok.Parallel;
 using Ohirok.Retry.Extensions;
-using Reqnroll;
 using Shouldly;
 
 namespace ParallelTests;

@@ -17,12 +17,12 @@ ScenarioDefinitionInFeatureFile scenarioDef)
     public CodeStatementCollection Statements => method.Statements;
 
     public ReqnrollFeature Feature => genCtx.Feature;
-    public Scenario Scenario => scenarioDef.Scenario;
-    public ScenarioOutline ScenarioOutline => scenarioDef.ScenarioOutline;
-    public Rule Rule => scenarioDef.Rule;
+    public Scenario? Scenario => scenarioDef.Scenario;
+    public ScenarioOutline? ScenarioOutline => scenarioDef.ScenarioOutline;
+    public Rule? Rule => scenarioDef.Rule;
 
     public bool IsOutline => scenarioDef.IsScenarioOutline;
-    public string ScenarioName => Scenario?.Name ?? ScenarioOutline?.Name;
+    public string ScenarioName => (Scenario?.Name ?? ScenarioOutline?.Name)!;
 
     public IEnumerable<Tag> ScenarioTags => Scenario?.Tags ?? ScenarioOutline?.Tags ?? [];
     public IEnumerable<Tag> RuleTags => Rule?.Tags ?? [];

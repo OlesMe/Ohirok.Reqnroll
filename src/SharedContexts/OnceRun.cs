@@ -16,6 +16,8 @@ internal sealed class OnceRun
     public string Scenario { get; private set; } = "";
 
     /// <summary>Whether the scenario runs the steps itself: it is the first to ask.</summary>
+    /// <param name="scenario">Tells the scenarios apart.</param>
+    /// <param name="title">The name others show when they refer to it.</param>
     /// <param name="taken">Called for the scenario that becomes the one to run them.</param>
     public bool IsRunBy(object scenario, string title, Action taken)
     {

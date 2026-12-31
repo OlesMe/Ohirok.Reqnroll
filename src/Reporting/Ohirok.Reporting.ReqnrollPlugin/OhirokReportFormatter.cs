@@ -44,12 +44,12 @@ public class OhirokReportFormatter : FileWritingFormatterBase
 
     // "html": false in the formatter's options keeps the .ndjson and .images.json for Combine and writes no report.
     // A value from REQNROLL_FORMATTERS_ohirokReport arrives as text.
-    public override void LaunchInner(IDictionary<string, object> formatterConfiguration, Action<bool> onAfterInitialization)
+    public override void LaunchInner(IDictionary<string, object> formatterConfiguration, Action<bool> onInitialized)
     {
         if (formatterConfiguration.TryGetValue("html", out var html))
             _writeHtml = bool.Parse(Convert.ToString(html)!);
 
-        base.LaunchInner(formatterConfiguration, onAfterInitialization);
+        base.LaunchInner(formatterConfiguration, onInitialized);
     }
 
     protected override void OnTargetFileStreamInitialized(Stream targetFileStream)

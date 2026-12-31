@@ -14,11 +14,11 @@ public sealed class RetryStepAttribute : Attribute
     /// <see cref="MaxAttempts"/>, not both.</summary>
     public int MaxRetries { get; set; } = -1;
 
-    public string Condition { get; set; }
-    public string[] Conditions { get; set; }
+    public string? Condition { get; set; }
+    public string[]? Conditions { get; set; }
     public double TimeoutMs { get; set; }
     public double DelayMs { get; set; }
-    public string[] Tags { get; set; }
+    public string[]? Tags { get; set; }
 
     public RetryStepAttribute() { }
 
@@ -34,7 +34,7 @@ public sealed class RetryStepAttribute : Attribute
 
         if (Conditions != null && Conditions.Length > 0)
             ctx.Conditions = Conditions;
-        else if (!string.IsNullOrEmpty(Condition))
+        else if (Condition is { Length: > 0 })
             ctx.Conditions = [Condition];
         else
             ctx.Conditions = RetryConfig.Conditions;

@@ -12,11 +12,12 @@ public static class GeneratedCode
 {
     private static readonly CSharpCodeProvider Provider = new();
     private static readonly CodeGeneratorOptions Options = new();
+    private static readonly object Gate = new();
 
     public static string StringLiteral(string value)
     {
         using var writer = new StringWriter();
-        lock (Provider)   // the generator may process feature files in parallel
+        lock (Gate)   // the generator may process feature files in parallel
             Provider.GenerateCodeFromExpression(new CodePrimitiveExpression(value), writer, Options);
         return writer.ToString();
     }

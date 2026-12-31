@@ -56,10 +56,10 @@ public class VariantsTransformationTests
         Assert.Multiple(() =>
         {
             Assert.That(outline.Tags, Is.Empty, "the variant tags are consumed");
-            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(new[] { "Rows (Browser: Chrome)", "Rows (Browser: Firefox)" }));
-            Assert.That(chrome.Tags.Select(t => t.Name), Is.EqualTo(new[] { "@rows", "@Browser:Chrome" }));
-            Assert.That(chrome.TableHeader.Cells.Select(c => c.Value), Is.EqualTo(new[] { "n", "Browser" }));
-            Assert.That(chrome.TableBody.Select(r => string.Join(",", r.Cells.Select(c => c.Value))), Is.EqualTo(new[] { "1,Chrome", "2,Chrome" }));
+            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(["Rows (Browser: Chrome)", "Rows (Browser: Firefox)"]));
+            Assert.That(chrome.Tags.Select(t => t.Name), Is.EqualTo(["@rows", "@Browser:Chrome"]));
+            Assert.That(chrome.TableHeader.Cells.Select(c => c.Value), Is.EqualTo(["n", "Browser"]));
+            Assert.That(chrome.TableBody.Select(r => string.Join(",", r.Cells.Select(c => c.Value))), Is.EqualTo(["1,Chrome", "2,Chrome"]));
         });
     }
 
@@ -74,10 +74,10 @@ public class VariantsTransformationTests
         var outline = (ScenarioOutline)scenario;
         Assert.Multiple(() =>
         {
-            Assert.That(outline.Tags.Select(t => t.Name), Is.EqualTo(new[] { "@smoke" }));
-            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(new[] { "Browser: Chrome", "Browser: Firefox" }));
-            Assert.That(outline.Examples.Select(e => e.Tags.Single().Name), Is.EqualTo(new[] { "@Browser:Chrome", "@Browser:Firefox" }));
-            Assert.That(outline.Examples.Select(e => e.TableBody.Single().Cells.Single().Value), Is.EqualTo(new[] { "Chrome", "Firefox" }));
+            Assert.That(outline.Tags.Select(t => t.Name), Is.EqualTo(["@smoke"]));
+            Assert.That(outline.Examples.Select(e => e.Name), Is.EqualTo(["Browser: Chrome", "Browser: Firefox"]));
+            Assert.That(outline.Examples.Select(e => e.Tags.Single().Name), Is.EqualTo(["@Browser:Chrome", "@Browser:Firefox"]));
+            Assert.That(outline.Examples.Select(e => e.TableBody.Single().Cells.Single().Value), Is.EqualTo(["Chrome", "Firefox"]));
         });
     }
 
@@ -105,24 +105,24 @@ public class VariantsTransformationTests
                 | tablet | de-DE  |
             """, "Browser", "Device");
 
-        Assert.That(tests, Is.EqualTo(new[]
-        {
+        Assert.That(tests, Is.EqualTo(
+        [
             "1,Chrome,phone,uk-UA @Browser:Chrome @mobile @Device:phone",
             "1,Chrome,tablet,de-DE @Browser:Chrome @mobile @Device:tablet",
             "1,Firefox,phone,uk-UA @Browser:Firefox @mobile @Device:phone",
             "1,Firefox,tablet,de-DE @Browser:Firefox @mobile @Device:tablet",
-        }));
+        ]));
     }
 
     [Test]
     public void A_table_of_variants_needs_no_configured_key_and_no_other_examples()
         => Assert.That(Tests("Feature: F\nScenario Outline: S\n  Given <Role>\n  @variants\n  Examples:\n    | Role  |\n    | admin |\n    | guest |\n"),
-            Is.EqualTo(new[] { "admin", "guest" }));
+            Is.EqualTo(["admin", "guest"]));
 
     [Test]
     public void A_table_of_variants_replaces_the_tags_of_the_same_key()
         => Assert.That(Tests("Feature: F\n@Browser:Chrome\nScenario Outline: S\n  Given <Browser>\n  @variants\n  Examples:\n    | Browser |\n    | Edge    |\n", "Browser"),
-            Is.EqualTo(new[] { "Edge @Browser:Edge" }));
+            Is.EqualTo(["Edge @Browser:Edge"]));
 
     const string WithExclusion = """
         Feature: F
@@ -145,12 +145,12 @@ public class VariantsTransformationTests
     [Test]
     public void An_excluded_combination_is_left_out()
         => Assert.That(Tests(Excluding("Browser | Device", "Safari | tablet"), "Browser", "Device").Select(t => t.Split(' ')[0]),
-            Is.EqualTo(new[] { "1,Chrome,phone", "2,Chrome,phone", "1,Chrome,tablet", "2,Chrome,tablet", "1,Safari,phone", "2,Safari,phone" }));
+            Is.EqualTo(["1,Chrome,phone", "2,Chrome,phone", "1,Chrome,tablet", "2,Chrome,tablet", "1,Safari,phone", "2,Safari,phone"]));
 
     [Test]
     public void An_exclusion_can_name_a_column_of_the_examples()
         => Assert.That(Tests(Excluding("n | Browser", "2 | Safari"), "Browser", "Device").Select(t => t.Split(' ')[0]),
-            Is.EqualTo(new[] { "1,Chrome,phone", "2,Chrome,phone", "1,Chrome,tablet", "2,Chrome,tablet", "1,Safari,phone", "1,Safari,tablet" }));
+            Is.EqualTo(["1,Chrome,phone", "2,Chrome,phone", "1,Chrome,tablet", "2,Chrome,tablet", "1,Safari,phone", "1,Safari,tablet"]));
 
     [TestCase("Brwser", "Safari", "Brwser")]
     [TestCase("Browser", "Safary", "Safary")]

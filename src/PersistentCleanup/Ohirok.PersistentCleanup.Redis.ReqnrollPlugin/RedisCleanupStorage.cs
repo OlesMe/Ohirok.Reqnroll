@@ -76,7 +76,7 @@ public sealed class RedisCleanupStorage : ICleanupStorage, IDisposable
             return false;
 
         var record = JsonSerializer.Deserialize<CleanupRecord>(raw.ToString());
-        if (record.Status != expectedStatus)
+        if (record == null || record.Status != expectedStatus)
             return false;
         if (lastAttemptBefore.HasValue && record.LastAttemptAt.HasValue
             && record.LastAttemptAt.Value.ToUniversalTime() >= lastAttemptBefore.Value.ToUniversalTime())
@@ -141,7 +141,7 @@ public sealed class RedisCleanupStorage : ICleanupStorage, IDisposable
     public async Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default)
     {
         var ids = status.HasValue

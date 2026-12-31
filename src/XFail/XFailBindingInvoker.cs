@@ -13,7 +13,7 @@ namespace Ohirok.XFail.ReqnrollPlugin;
 
 internal sealed class XFailBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBindingInvoker
 {
-    public async Task<object> InvokeBindingAsync(
+    public async Task<object?> InvokeBindingAsync(
         IBinding binding,
         IContextManager contextManager,
         object[] arguments,
@@ -26,12 +26,12 @@ internal sealed class XFailBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBi
         var sc = contextManager.ScenarioContext;
         var sec = sc.ScenarioContainer.Resolve<StepExecutionContext>();
 
-        if (!TryGetFailExpectation(sec, out var mode, out string[] expectedExceptions))
+        if (!TryGetFailExpectation(sec, out var mode, out var expectedExceptions))
             return await inner.InvokeBindingAsync(binding, contextManager, arguments, testTracer, durationHolder);
 
         // Read before the call: a step awaited later (parallel steps) would see a later step's hashtags.
         var hashtags = sec.Hashtags;
-        object result;
+        object? result;
         try
         {
             result = await inner.InvokeBindingAsync(binding, contextManager, arguments, testTracer, durationHolder);
@@ -83,7 +83,7 @@ internal sealed class XFailBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBi
         return result;
     }
 
-    private static async Task DispatchHookAsync(ScenarioContext sc, FailType mode, Exception ex, string[] hashtags)
+    private static async Task DispatchHookAsync(ScenarioContext sc, FailType mode, Exception? ex, string[] hashtags)
     {
         var xfailMode = mode == FailType.XFail ? XFailMode.XFail : XFailMode.AFail;
         var ctx = new XFailScenarioContext(xfailMode, ex);

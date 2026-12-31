@@ -3,7 +3,9 @@ using Ohirok.PluginChains.Common;
 using Ohirok.Reporting.Merging;
 using Ohirok.Reporting.Rendering;
 
-internal class Program
+namespace Ohirok.Reporting.Combine;
+
+internal static class Program
 {
     private static int Main(string[] args)
     {
@@ -26,6 +28,12 @@ internal class Program
 
         for (var i = 0; i < args.Length; i++)
         {
+            if (args[i] is "--name" or "--ndjson" or "--source-root" or "--out" or "--reqnroll-config" && i == args.Length - 1)
+            {
+                Console.Error.WriteLine($"Missing the value of {args[i]}.");
+                return 1;
+            }
+
             switch (args[i])
             {
                 case "--name":

@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.CosmosDb.ReqnrollPlugin;
 
 public sealed class CosmosDbReportHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<CosmosDbHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<CosmosDbHistoryConfig>(runtimePluginEvents,
             cfg => new CosmosDbHistoryStorage(cfg.ConnectionString, cfg.DatabaseId, cfg.ContainerId));
     }
 }

@@ -136,10 +136,10 @@ internal sealed class ParallelBindingInvoker(IAsyncBindingInvoker inner) : IAsyn
 // the scenario's ExecutionContextHolder and writes it back; concurrent steps would share it, so each has its own.
 internal sealed class ParallelDelegateInvoker(IBindingDelegateInvoker inner) : IBindingDelegateInvoker
 {
-    public Task<object> InvokeDelegateAsync(Delegate bindingDelegate, object[] invokeArgs, ExecutionContextHolder executionContextHolder)
+    public Task<object> InvokeDelegateAsync(Delegate bindingDelegate, object[] invokeArgs, ExecutionContextHolder executionContext)
     {
         if (DeferredCall.Current is not { } call)
-            return inner.InvokeDelegateAsync(bindingDelegate, invokeArgs, executionContextHolder);
+            return inner.InvokeDelegateAsync(bindingDelegate, invokeArgs, executionContext);
 
         return Task.Run(async () =>
         {
@@ -184,7 +184,9 @@ internal sealed class ParallelDelegateInvoker(IBindingDelegateInvoker inner) : I
 internal sealed class ParallelOutputBuffer(ITestThreadExecutionEventPublisher inner) : ITestThreadExecutionEventPublisher
 {
     public void PublishEvent(IExecutionEvent executionEvent) => PublishEventAsync(executionEvent).GetAwaiter().GetResult();
+#pragma warning disable CS0618 // obsolete, and still a member of the interface
     public void AddListener(IExecutionEventListener listener) => inner.AddListener(listener);
+#pragma warning restore CS0618
     public void AddListener(IAsyncExecutionEventListener listener) => inner.AddListener(listener);
     public void AddHandler<TEvent>(Action<TEvent> handler) where TEvent : IExecutionEvent => inner.AddHandler(handler);
 

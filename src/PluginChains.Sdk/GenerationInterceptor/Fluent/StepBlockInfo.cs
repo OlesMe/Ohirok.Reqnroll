@@ -27,7 +27,7 @@ public sealed class StepBlockInfo
 
     public int FindIndex(Func<StepItem, bool> predicate, int startFrom = 0)
     {
-        for (int i = startFrom; i < _items.Count; i++)
+        for (var i = startFrom; i < _items.Count; i++)
             if (predicate(_items[i])) return i;
         return -1;
     }
@@ -41,15 +41,15 @@ public sealed class StepBlockInfo
             throw new ArgumentException("Use either 'to' (inclusive) or 'until' (exclusive), not both");
 
         var terminator = to ?? until;
-        bool exclusive = until != null;
+        var exclusive = until != null;
 
-        int startIdx = FindIndex(from);
+        var startIdx = FindIndex(from);
         if (startIdx < 0) return null;
 
-        int endIdx = _items.Count - 1;
+        var endIdx = _items.Count - 1;
         if (terminator != null)
         {
-            int found = FindIndex(terminator, startIdx + 1);
+            var found = FindIndex(terminator, startIdx + 1);
             if (found >= 0)
                 endIdx = exclusive ? found - 1 : found;
         }
@@ -66,19 +66,21 @@ public sealed class StepBlockInfo
         if (to != null && until != null)
             throw new ArgumentException("Use either 'to' (inclusive) or 'until' (exclusive), not both");
 
-        var terminator = to ?? until;
-        bool exclusive = until != null;
+        return Sequences(from, to ?? until, until != null);
+    }
 
-        int searchFrom = 0;
+    private IEnumerable<StepSequence> Sequences(Func<StepItem, bool> from, Func<StepItem, bool>? terminator, bool exclusive)
+    {
+        var searchFrom = 0;
         while (searchFrom < _items.Count)
         {
-            int startIdx = FindIndex(from, searchFrom);
+            var startIdx = FindIndex(from, searchFrom);
             if (startIdx < 0) yield break;
 
-            int endIdx = _items.Count - 1;
+            var endIdx = _items.Count - 1;
             if (terminator != null)
             {
-                int found = FindIndex(terminator, startIdx + 1);
+                var found = FindIndex(terminator, startIdx + 1);
                 if (found >= 0)
                     endIdx = exclusive ? found - 1 : found;
             }

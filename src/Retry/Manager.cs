@@ -132,7 +132,7 @@ public static class Manager
                     finalSc.ScenarioContainer.Resolve<IReqnrollOutputHelper>().EmbedWarning(System.Net.WebUtility.HtmlEncode(message));
                 }
 
-                bool success = ctx.LastException == null;
+                var success = ctx.LastException == null;
                 if (ctx.Status != RetryStatus.TimedOut)
                     ctx.Complete(success ? RetryStatus.Success : RetryStatus.Failed);
 
@@ -164,7 +164,7 @@ public static class Manager
         finally
         {
             ctx.CurrentScenarioContext?.Remove(typeof(RetryContext).FullName);
-            ctx.Dispose();
+            ((IDisposable)ctx).Dispose();
             _runnerContexts.TryRemove(testRunner, out _);
         }
     }
@@ -275,7 +275,7 @@ public static class Manager
         }
         finally
         {
-            ctx.Dispose();
+            ((IDisposable)ctx).Dispose();
             sc.Remove(typeof(RetryContext).FullName);
         }
     }

@@ -12,22 +12,15 @@ public enum ParallelKind
     Exclusive,
 }
 
-public sealed class ParallelSpec
+public sealed class ParallelSpec(ParallelKind kind, int max, string? group)
 {
-    public ParallelSpec(ParallelKind kind, int max, string? group)
-    {
-        Kind = kind;
-        Max = max;
-        Group = group;
-    }
-
-    public ParallelKind Kind { get; }
+    public ParallelKind Kind { get; } = kind;
 
     /// <summary>The limit of <see cref="ParallelKind.Max"/>, otherwise 0.</summary>
-    public int Max { get; }
+    public int Max { get; } = max;
 
     /// <summary>The name of the group of <see cref="ParallelKind.Group"/>, otherwise null.</summary>
-    public string? Group { get; }
+    public string? Group { get; } = group;
 }
 
 /// <summary>

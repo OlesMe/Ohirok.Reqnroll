@@ -8,9 +8,9 @@ namespace Ohirok.PersistentCleanup.CosmosDb.ReqnrollPlugin;
 
 public sealed class CosmosDbPersistentCleanupPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        PersistentCleanupBootstrap.Setup<CosmosDbCleanupConfig>(e,
+        PersistentCleanupBootstrap.Setup<CosmosDbCleanupConfig>(runtimePluginEvents,
             cfg => new CosmosDbCleanupStorage(cfg.ConnectionString, cfg.DatabaseId, cfg.ContainerId));
     }
 }

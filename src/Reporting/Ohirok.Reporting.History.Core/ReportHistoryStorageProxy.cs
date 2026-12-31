@@ -5,16 +5,11 @@ namespace Ohirok.Reporting.History;
 // Registered as IReportHistoryStorage unconditionally so the CustomStorage plugin (which has no
 // storageFactory) can hand a real implementation to an already-resolvable service via UseStorage,
 // mirroring Ohirok.PersistentCleanup's ICleanupStorageManager pattern.
-internal sealed class ReportHistoryStorageProxy : IReportHistoryStorage, IReportHistoryStorageManager
+internal sealed class ReportHistoryStorageProxy(IReportHistoryStorage? inner = null) : IReportHistoryStorage, IReportHistoryStorageManager
 {
-    private readonly LateBoundStorageProxy<IReportHistoryStorage> _proxy;
+    private readonly LateBoundStorageProxy<IReportHistoryStorage> _proxy = new LateBoundStorageProxy<IReportHistoryStorage>(inner);
 
-        public ReportHistoryStorageProxy(IReportHistoryStorage? inner = null)
-    {
-        _proxy = new LateBoundStorageProxy<IReportHistoryStorage>(inner);
-    }
-
-        public void UseStorage(IReportHistoryStorage storage, StorageReplaceMode mode) =>
+    public void UseStorage(IReportHistoryStorage storage, StorageReplaceMode mode) =>
             _proxy.UseStorage(new DeferredHistoryStorage(() => storage), mode);
 
     public Task InitializeAsync(CancellationToken ct = default) =>

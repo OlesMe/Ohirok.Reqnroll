@@ -27,20 +27,19 @@ public class StepExecutionContext(ScenarioContext scenarioContext) : ReqnrollCon
     /// </summary>
     public string[] Hashtags
     {
-        get => OfCall.Value ?? _current;
-        internal set => _current = value;
-    }
-    private string[] _current = [];
+        get => OfCall.Value ?? field;
+        internal set;
+    } = [];
 
     // The hashtags of a running step call. A step may still run, or be retried, after the engine has moved to the
     // next one; the step and everything around it go on reading its own.
     internal static readonly CallLocal<string[]> OfCall = new();
     private readonly string[] _originalTags = scenarioContext.ScenarioInfo.CombinedTags;
-    private Exception? _error;
+
     public new Exception TestError
     {
-        get => _error ?? scenarioContext.TestError;
-        set => _error = value; 
+        get => field ?? scenarioContext.TestError;
+        set; 
     }
 
     public bool HasHashtag(string tag) =>

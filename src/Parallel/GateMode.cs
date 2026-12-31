@@ -1,16 +1,10 @@
 namespace Ohirok.Parallel;
 
 /// <summary>A gate to put around the generated test: tests with the same key share its <see cref="Limit"/> places.</summary>
-public sealed class GatePlan
+public sealed class GatePlan(string key, int limit)
 {
-    public GatePlan(string key, int limit)
-    {
-        Key = key;
-        Limit = limit;
-    }
-
-    public string Key { get; }
-    public int Limit { get; }
+    public string Key { get; } = key;
+    public int Limit { get; } = limit;
 }
 
 /// <summary>

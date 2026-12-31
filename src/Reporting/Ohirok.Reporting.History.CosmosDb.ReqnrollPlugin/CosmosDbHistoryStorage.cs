@@ -8,7 +8,10 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
     private readonly CosmosClient _client;
     private readonly string _databaseId;
     private readonly string _containerId;
-    private Container _container;
+
+    private Container Container { get => field
+        ?? throw new InvalidOperationException($"{nameof(InitializeAsync)} has to be called first."); set;
+    }
 
     public CosmosDbHistoryStorage(
         string connectionString,
@@ -33,7 +36,7 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
             "/id",
             cancellationToken: ct);
 
-        _container = containerResponse.Container;
+        Container = containerResponse.Container;
     }
 
     /// <summary>Upserts by RunId (Option A): when <paramref name="snapshot"/>.RunId is
@@ -49,7 +52,7 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
 
         if (snapshot.RunId != null)
         {
-            var query = _container.GetItemLinqQueryable<CosmosHistoryRun>()
+            var query = Container.GetItemLinqQueryable<CosmosHistoryRun>()
                 .Where(r => r.RunId == snapshot.RunId)
                 .Take(1)
                 .ToFeedIterator();
@@ -67,7 +70,7 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
             var cosmosRun = ToCosmosRun(merged);
             cosmosRun.id = existing.id;
 
-            await _container.ReplaceItemAsync(
+            await Container.ReplaceItemAsync(
                 cosmosRun,
                 cosmosRun.id,
                 new PartitionKey(cosmosRun.id),
@@ -76,7 +79,7 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
         else
         {
             var cosmosRun = ToCosmosRun(snapshot);
-            await _container.CreateItemAsync(
+            await Container.CreateItemAsync(
                 cosmosRun,
                 new PartitionKey(cosmosRun.id),
                 cancellationToken: ct);
@@ -87,7 +90,7 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
     // cross-partition query - see this plugin's README.
     public async Task<IReadOnlyList<ReportHistoryRunSnapshot>> GetRecentRunsAsync(int count, CancellationToken ct = default)
     {
-        var query = _container.GetItemLinqQueryable<CosmosHistoryRun>()
+        var query = Container.GetItemLinqQueryable<CosmosHistoryRun>()
             .OrderByDescending(r => r.RunAt)
             .Take(count)
             .ToFeedIterator();
@@ -140,7 +143,7 @@ public sealed class CosmosDbHistoryStorage : IReportHistoryStorage
 
 internal class CosmosHistoryRun
 {
-    public string id { get; set; } // Cosmos DB requires lowercase 'id'; also this run's partition key.
+    public string id { get; set; } = string.Empty; // Cosmos DB requires lowercase 'id'; also this run's partition key.
     public DateTime RunAt { get; set; }
     public string? RunId { get; set; }
     public string? RunUrl { get; set; }
@@ -149,8 +152,8 @@ internal class CosmosHistoryRun
 
 internal class CosmosHistoryScenarioOutcome
 {
-    public string ScenarioKey { get; set; }
-    public string ScenarioName { get; set; }
+    public string ScenarioKey { get; set; } = string.Empty;
+    public string ScenarioName { get; set; } = string.Empty;
     public int Outcome { get; set; }
     public string? SnapshotJson { get; set; }
 }

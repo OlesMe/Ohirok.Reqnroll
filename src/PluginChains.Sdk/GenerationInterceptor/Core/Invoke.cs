@@ -8,40 +8,10 @@ namespace Ohirok.GenerationInterceptor.Core;
 
 internal static class Invoke
 {
-    private static List<IGenerationInterceptor> _interceptors;
-    private static List<IGenerationInterceptor> _interceptorsReversed;
-    private static readonly object _lock = new();
-
-    internal static void Invalidate()
-    {
-        lock (_lock)
-        {
-            _interceptors = null;
-            _interceptorsReversed = null;
-        }
-    }
-
-    private static void EnsureInitialized()
-    {
-        if (_interceptors == null)
-        {
-            lock (_lock)
-            {
-                if (_interceptors == null)
-                {
-                    var ordered = InterceptorRegistry.GetOrdered();
-                    _interceptorsReversed = [.. Enumerable.Reverse(ordered)];
-                    _interceptors = [.. ordered];
-                }
-            }
-        }
-    }
-
     /// <summary>The hashtags the registered <see cref="IStepHashtagSource"/> interceptors give a step, in order.</summary>
     public static IEnumerable<string> SourcedStepHashtags(Step step)
     {
-        EnsureInitialized();
-        foreach (var interceptor in _interceptors)
+        foreach (var interceptor in InterceptorRegistry.GetOrdered())
             if (interceptor is IStepHashtagSource source)
                 foreach (var hashtag in source.GetStepHashtags(step) ?? [])
                     yield return hashtag;
@@ -49,8 +19,7 @@ internal static class Invoke
 
     public static ReqnrollDocument TransformDocument(ReqnrollDocument document)
     {
-        EnsureInitialized();
-        foreach (var interceptor in _interceptors)
+        foreach (var interceptor in InterceptorRegistry.GetOrdered())
         {
             document = interceptor.TransformDocument(document)
                 ?? throw new InvalidOperationException($"{interceptor.GetType().FullName}.TransformDocument returned null.");
@@ -139,14 +108,12 @@ internal static class Invoke
 
     public static void BeforeTestClass(in TestClassContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptors) i.BeforeTestClass(in ctx);
+        foreach (var i in InterceptorRegistry.GetOrdered()) i.BeforeTestClass(in ctx);
     }
 
     public static void AfterTestClass(in TestClassContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptorsReversed) i.AfterTestClass(in ctx);
+        foreach (var i in Enumerable.Reverse(InterceptorRegistry.GetOrdered())) i.AfterTestClass(in ctx);
     }
 
     public static void BeforeScenarioMethod(in ScenarioMethodContext ctx)
@@ -158,32 +125,28 @@ internal static class Invoke
     public static void AfterScenarioMethod(in ScenarioMethodContext ctx)
     {
         var ordered = InterceptorRegistry.GetOrderedForScenario(CollectAllTags(in ctx));
-        for (int i = ordered.Length - 1; i >= 0; i--)
+        for (var i = ordered.Length - 1; i >= 0; i--)
             ordered[i].AfterScenarioMethod(in ctx);
     }
 
     public static void BeforeFeatureBackgroundSteps(in FeatureBackgroundStepsContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptors) i.BeforeFeatureBackgroundSteps(in ctx);
+        foreach (var i in InterceptorRegistry.GetOrdered()) i.BeforeFeatureBackgroundSteps(in ctx);
     }
 
     public static void AfterFeatureBackgroundSteps(in FeatureBackgroundStepsContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptorsReversed) i.AfterFeatureBackgroundSteps(in ctx);
+        foreach (var i in Enumerable.Reverse(InterceptorRegistry.GetOrdered())) i.AfterFeatureBackgroundSteps(in ctx);
     }
 
     public static void BeforeRuleBackgroundSteps(in RuleBackgroundStepsContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptors) i.BeforeRuleBackgroundSteps(in ctx);
+        foreach (var i in InterceptorRegistry.GetOrdered()) i.BeforeRuleBackgroundSteps(in ctx);
     }
 
     public static void AfterRuleBackgroundSteps(in RuleBackgroundStepsContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptorsReversed) i.AfterRuleBackgroundSteps(in ctx);
+        foreach (var i in Enumerable.Reverse(InterceptorRegistry.GetOrdered())) i.AfterRuleBackgroundSteps(in ctx);
     }
 
     public static void BeforeAllScenarioSteps(in AllScenarioStepsContext ctx)
@@ -195,7 +158,7 @@ internal static class Invoke
     public static void AfterAllScenarioSteps(in AllScenarioStepsContext ctx)
     {
         var ordered = InterceptorRegistry.GetOrderedForScenario(CollectAllTags(in ctx));
-        for (int i = ordered.Length - 1; i >= 0; i--)
+        for (var i = ordered.Length - 1; i >= 0; i--)
             ordered[i].AfterAllScenarioSteps(in ctx);
     }
 
@@ -208,19 +171,17 @@ internal static class Invoke
     public static void AfterScenarioOwnSteps(in ScenarioOwnStepsContext ctx)
     {
         var ordered = InterceptorRegistry.GetOrderedForScenario(CollectAllTags(in ctx));
-        for (int i = ordered.Length - 1; i >= 0; i--)
+        for (var i = ordered.Length - 1; i >= 0; i--)
             ordered[i].AfterScenarioOwnSteps(in ctx);
     }
 
     public static void BeforeStep(in StepContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptors) i.BeforeStep(in ctx);
+        foreach (var i in InterceptorRegistry.GetOrdered()) i.BeforeStep(in ctx);
     }
 
     public static void AfterStep(in StepContext ctx)
     {
-        EnsureInitialized();
-        foreach (var i in _interceptorsReversed) i.AfterStep(in ctx);
+        foreach (var i in Enumerable.Reverse(InterceptorRegistry.GetOrdered())) i.AfterStep(in ctx);
     }
 }

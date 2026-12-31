@@ -15,30 +15,17 @@ namespace Ohirok.Reporting.Merging;
 /// </summary>
 /// <summary>One named source's merge outcome - a chain of length 1 (the common case, no rerun)
 /// always has MergedScenarioCount 0 and no orphans.</summary>
-public readonly struct RunMergeInfo
+public readonly struct RunMergeInfo(string name, int mergedScenarioCount, IReadOnlyList<string> orphanedScenarioKeys)
 {
-    public RunMergeInfo(string name, int mergedScenarioCount, IReadOnlyList<string> orphanedScenarioKeys)
-    {
-        Name = name;
-        MergedScenarioCount = mergedScenarioCount;
-        OrphanedScenarioKeys = orphanedScenarioKeys;
-    }
-
-    public string Name { get; }
-    public int MergedScenarioCount { get; }
-    public IReadOnlyList<string> OrphanedScenarioKeys { get; }
+    public string Name { get; } = name;
+    public int MergedScenarioCount { get; } = mergedScenarioCount;
+    public IReadOnlyList<string> OrphanedScenarioKeys { get; } = orphanedScenarioKeys;
 }
 
-public readonly struct CombineResult
+public readonly struct CombineResult(ReportProject project, IReadOnlyList<RunMergeInfo> mergeInfos)
 {
-    public CombineResult(ReportProject project, IReadOnlyList<RunMergeInfo> mergeInfos)
-    {
-        Project = project;
-        MergeInfos = mergeInfos;
-    }
-
-    public ReportProject Project { get; }
-    public IReadOnlyList<RunMergeInfo> MergeInfos { get; }
+    public ReportProject Project { get; } = project;
+    public IReadOnlyList<RunMergeInfo> MergeInfos { get; } = mergeInfos;
 }
 
 public static class ReportRunCombiner
@@ -113,7 +100,7 @@ public static class ReportRunCombiner
             foreach (var scenario in ScenarioEnumerator.EnumerateScenarios(run))
             {
                 var scenarioKey = scenario.ScenarioKey;
-                if (string.IsNullOrEmpty(scenarioKey)) continue;
+                if (scenarioKey is not { Length: > 0 }) continue;
 
                 if (!byScenarioKey.TryGetValue(scenarioKey, out var entries))
                     byScenarioKey[scenarioKey] = entries = new List<(DateTimeOffset RunAt, string RunId, ReportScenario Scenario)>();

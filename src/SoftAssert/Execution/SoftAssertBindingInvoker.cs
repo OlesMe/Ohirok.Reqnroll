@@ -11,7 +11,7 @@ namespace Ohirok.SoftAssert.Execution;
 
 internal sealed class SoftAssertBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBindingInvoker
 {
-    public async Task<object> InvokeBindingAsync(
+    public async Task<object?> InvokeBindingAsync(
         IBinding binding,
         IContextManager contextManager,
         object[] arguments,

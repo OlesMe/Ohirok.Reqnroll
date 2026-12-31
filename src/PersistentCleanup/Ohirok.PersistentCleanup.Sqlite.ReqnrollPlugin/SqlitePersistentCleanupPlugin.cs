@@ -8,9 +8,9 @@ namespace Ohirok.PersistentCleanup.Sqlite.ReqnrollPlugin;
 
 public sealed class SqlitePersistentCleanupPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        PersistentCleanupBootstrap.Setup<SqliteCleanupConfig>(e,
+        PersistentCleanupBootstrap.Setup<SqliteCleanupConfig>(runtimePluginEvents,
             cfg => new SqliteCleanupStorage(cfg.DbPath, cfg.AutoCreateDb));
     }
 }

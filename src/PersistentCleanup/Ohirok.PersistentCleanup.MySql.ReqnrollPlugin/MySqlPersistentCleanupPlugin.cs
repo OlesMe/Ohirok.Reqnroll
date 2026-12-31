@@ -8,9 +8,9 @@ namespace Ohirok.PersistentCleanup.MySql.ReqnrollPlugin;
 
 public sealed class MySqlPersistentCleanupPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        PersistentCleanupBootstrap.Setup<MySqlCleanupConfig>(e,
+        PersistentCleanupBootstrap.Setup<MySqlCleanupConfig>(runtimePluginEvents,
             cfg => new MySqlCleanupStorage(cfg.ConnectionString, cfg.AutoCreateDb));
     }
 }

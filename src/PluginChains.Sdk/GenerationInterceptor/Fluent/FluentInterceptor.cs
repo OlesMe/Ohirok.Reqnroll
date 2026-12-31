@@ -31,16 +31,16 @@ public abstract class FluentInterceptor : Core.GenerationInterceptor
             if (dd < 0) continue;
 
             var basePart = tag.Substring(0, dd);
-            int colon = basePart.IndexOf(':');
+            var colon = basePart.IndexOf(':');
             var prefix = colon >= 0 ? basePart.Substring(0, colon) : basePart;
 
-            bool match = false;
+            var match = false;
             foreach (var p in prefixes)
                 if (EqIgnCase(prefix, p)) { match = true; break; }
             if (!match) continue;
 
             var meta = tag.Substring(dd + 2);
-            if (StartsWithOrderColon(meta) && int.TryParse(meta.Substring(6), out int n))
+            if (StartsWithOrderColon(meta) && int.TryParse(meta.Substring(6), out var n))
                 return n;
         }
         return Order;
@@ -48,7 +48,7 @@ public abstract class FluentInterceptor : Core.GenerationInterceptor
 
     private static int IndexOfDoubleDash(string s)
     {
-        for (int i = 0; i < s.Length - 1; i++)
+        for (var i = 0; i < s.Length - 1; i++)
             if (s[i] == '-' && s[i + 1] == '-') return i;
         return -1;
     }
@@ -62,7 +62,7 @@ public abstract class FluentInterceptor : Core.GenerationInterceptor
     private static bool EqIgnCase(string a, string b)
     {
         if (a.Length != b.Length) return false;
-        for (int i = 0; i < a.Length; i++)
+        for (var i = 0; i < a.Length; i++)
             if ((a[i] | 0x20) != (b[i] | 0x20)) return false;
         return true;
     }
@@ -75,7 +75,7 @@ public abstract class FluentInterceptor : Core.GenerationInterceptor
     private void Clear(TestClassGenerationContext ctx) =>
         ctx.CustomData.Remove(_key);
 
-    private InjectionScheduler Get(TestClassGenerationContext ctx) =>
+    private InjectionScheduler? Get(TestClassGenerationContext ctx) =>
         ctx.CustomData.TryGetValue(_key, out var obj) && obj is InjectionScheduler s ? s : null;
 
     #region Test Class

@@ -12,9 +12,9 @@ internal static class RetryExecutor
 {
     #region Step Retry
 
-    internal static async Task<object> ExecuteStepAsync(
+    internal static async Task<object?> ExecuteStepAsync(
         RetryContext ctx,
-        Func<Task<object>> executeStep,
+        Func<Task<object?>> executeStep,
         ScenarioContext sc)
     {
         var container = sc.ScenarioContainer;
@@ -30,7 +30,7 @@ internal static class RetryExecutor
             await HooksExecutor.ExecuteAsync(container.Resolve<ICustomBindingProvider>(), ctx, RetryConstants.RetryLoopStartedEventKey, container);
         }
 
-        object result = null;
+        object? result = null;
 
         try
         {
@@ -100,7 +100,7 @@ internal static class RetryExecutor
 
     internal static async Task ExecuteBlockStepAsync(
         RetryContext ctx,
-        Func<Task<object>> executeStep,
+        Func<Task<object?>> executeStep,
         ScenarioContext sc)
     {
         var container = sc.ScenarioContainer;

@@ -525,7 +525,7 @@ public sealed class CleanupService(
 
     private static object?[] DeserializeArgs(string? json, ParameterInfo[] parameters)
     {
-        if (string.IsNullOrEmpty(json) || parameters.Length == 0)
+        if (json is not { Length: > 0 } || parameters.Length == 0)
             return [];
 
         var element = JsonSerializer.Deserialize<JsonElement>(json);

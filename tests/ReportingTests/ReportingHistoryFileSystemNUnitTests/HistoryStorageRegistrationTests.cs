@@ -28,7 +28,7 @@ public class HistoryStorageRegistrationTests
         var storage = container.Resolve<IReportHistoryStorage>();
         await Task.WhenAll(storage.SaveRunAsync(new ReportHistoryRunSnapshot()), storage.GetRecentRunsAsync(5));
         await storage.GetRecentRunsAsync(5);
-        Assert.That(database.Calls[..2], Is.EqualTo(new[] { "initializing", "initialized" }));
+        Assert.That(database.Calls[..2], Is.EqualTo(["initializing", "initialized"]));
         Assert.That(database.Calls[2..], Is.EquivalentTo(new[] { "save", "get", "get" }));
     }
 

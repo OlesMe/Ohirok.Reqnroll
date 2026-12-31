@@ -18,10 +18,10 @@ namespace Ohirok.AutoTags;
 /// Patterns are regular expressions matched against the step text without the keyword, ignoring case.
 /// </para>
 /// </summary>
-public sealed class AutoTagsTransformation
+public sealed class AutoTagsTransformation(IDictionary<string, string[]>? tags, IDictionary<string, string[]>? hashtags = null)
 {
-    readonly Rule[] _tags;
-    readonly Rule[] _hashtags;
+    readonly Rule[] _tags = Rules(tags, '@');
+    readonly Rule[] _hashtags = Rules(hashtags, '#');
 
     // What each step text gives. Suites reuse the same step texts across many scenarios and feature files, and one
     // transformation serves a whole project, so most texts are matched against the patterns only once.
@@ -32,12 +32,6 @@ public sealed class AutoTagsTransformation
     {
         public string Name { get; } = name;
         public bool Matches(string text) => patterns.Any(p => p.IsMatch(text));
-    }
-
-    public AutoTagsTransformation(IDictionary<string, string[]>? tags, IDictionary<string, string[]>? hashtags = null)
-    {
-        _tags = Rules(tags, '@');
-        _hashtags = Rules(hashtags, '#');
     }
 
     static Rule[] Rules(IDictionary<string, string[]>? config, char prefix) =>
@@ -54,7 +48,7 @@ public sealed class AutoTagsTransformation
     {
         try
         {
-            return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         }
         catch (ArgumentException ex)
         {
@@ -127,11 +121,11 @@ public sealed class AutoTagsTransformation
         if (added.Length == 0) return scenario;
         changed = true;
 
-        Tag[] tags = [.. own, .. added];
+        Tag[] all = [.. own, .. added];
         var examples = scenario.Examples?.ToArray() ?? [];
         return scenario is ScenarioOutline
-            ? new ScenarioOutline(tags, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples)
-            : new Scenario(tags, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples);
+            ? new ScenarioOutline(all, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples)
+            : new Scenario(all, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples);
     }
 
     /// <summary>The configured hashtags (without <c>#</c>) whose patterns match the step's text, in configuration order.</summary>

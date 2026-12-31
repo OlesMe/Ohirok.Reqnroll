@@ -8,7 +8,7 @@ public static class TestClassGenerationContextExtensions
     private const string FEATURE_MESSAGES_KEY = "__MetaDecorator_FeatureMessages";
     private const string FEATURE_MESSAGES_RESOURCE_KEY = "__MetaDecorator_FeatureMessagesResource";
 
-    public static string GetFeatureMessages(this TestClassGenerationContext ctx)
+    public static string? GetFeatureMessages(this TestClassGenerationContext ctx)
     {
         return ctx.CustomData.TryGetValue(FEATURE_MESSAGES_KEY, out var val)
             ? (string)val : null;
@@ -19,7 +19,7 @@ public static class TestClassGenerationContextExtensions
         ctx.CustomData[FEATURE_MESSAGES_KEY] = value;
     }
 
-    public static string GetFeatureMessagesResourceName(this TestClassGenerationContext ctx)
+    public static string? GetFeatureMessagesResourceName(this TestClassGenerationContext ctx)
     {
         return ctx.CustomData.TryGetValue(FEATURE_MESSAGES_RESOURCE_KEY, out var val)
             ? (string)val : null;

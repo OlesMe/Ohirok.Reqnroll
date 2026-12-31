@@ -67,7 +67,7 @@ public static class IssueMarkerParser
         if (string.IsNullOrEmpty(body) || body!.IndexOf('<') < 0)
             return body;
 
-        var afterIssues = StripTag(body!, IssueTagPattern, m => ApplyIssue(m.Groups["attrs"].Value, m.Groups["message"].Value, result));
+        var afterIssues = StripTag(body, IssueTagPattern, m => ApplyIssue(m.Groups["attrs"].Value, m.Groups["message"].Value, result));
 
         // Retry tags become the step's status and the list of attempts, not output.
         afterIssues = StripTag(afterIssues, RetryTagPattern, m => result.Retries.Add(ToRetryMarker(m.Groups["attrs"].Value)));

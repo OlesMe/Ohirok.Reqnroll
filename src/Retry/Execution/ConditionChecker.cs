@@ -10,15 +10,15 @@ internal static class ConditionChecker
         if (ex == null)
             return false;
 
-        bool hasPositive = false;
-        bool matchedPositive = false;
+        var hasPositive = false;
+        var matchedPositive = false;
 
-        for (int i = 0; i < conditions.Length; i++)
+        for (var i = 0; i < conditions.Length; i++)
         {
             var cond = conditions[i];
             if (string.IsNullOrEmpty(cond)) continue;
 
-            bool isNegative = cond[0] == '!';
+            var isNegative = cond[0] == '!';
             var pattern = isNegative ? cond.Substring(1) : cond;
 
             if (string.IsNullOrEmpty(pattern)) continue;
@@ -84,7 +84,7 @@ internal static class ConditionChecker
     {
         while (pi < pattern.Length)
         {
-            char pc = pattern[pi];
+            var pc = pattern[pi];
 
             if (pc == '*')
             {

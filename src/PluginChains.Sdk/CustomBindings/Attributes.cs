@@ -10,5 +10,5 @@ public abstract class CustomBindingAttribute(params string[] filters) : Attribut
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public abstract class CustomHookAttribute(params string[] filters) : CustomBindingAttribute(filters)
 {
-    public string Event { get; set; }
+    public string Event { get; set; } = string.Empty;
 }

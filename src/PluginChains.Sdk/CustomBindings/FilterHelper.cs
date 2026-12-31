@@ -10,15 +10,15 @@ public static class FilterHelper
         if (states == null || states.Length == 0)
             return false;
 
-        bool hasRequired = false;
-        bool matchedRequired = false;
+        var hasRequired = false;
+        var matchedRequired = false;
 
-        for (int i = 0; i < filters.Length; i++)
+        for (var i = 0; i < filters.Length; i++)
         {
             var filter = filters[i];
             if (string.IsNullOrEmpty(filter)) continue;
 
-            bool isExclude = filter[0] == '!';
+            var isExclude = filter[0] == '!';
             var pattern = isExclude ? filter.Substring(1) : filter;
 
             if (isExclude)
@@ -40,7 +40,7 @@ public static class FilterHelper
 
     private static bool MatchesAny(string[] states, string pattern)
     {
-        for (int i = 0; i < states.Length; i++)
+        for (var i = 0; i < states.Length; i++)
         {
             if (Matches(states[i], pattern))
                 return true;
@@ -62,7 +62,7 @@ public static class FilterHelper
 
     private static bool ContainsWildcard(string s)
     {
-        for (int i = 0; i < s.Length; i++)
+        for (var i = 0; i < s.Length; i++)
             if (s[i] is '*' or '?')
                 return true;
         return false;

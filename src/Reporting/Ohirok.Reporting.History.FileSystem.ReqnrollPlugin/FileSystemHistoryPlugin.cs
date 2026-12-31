@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.FileSystem.ReqnrollPlugin;
 
 public sealed class FileSystemHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<FileSystemHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<FileSystemHistoryConfig>(runtimePluginEvents,
             cfg => new FileSystemHistoryStorage(cfg.FilePath, cfg.AutoCreateDb));
     }
 }

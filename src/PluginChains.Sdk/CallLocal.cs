@@ -35,36 +35,35 @@ internal interface ICallLocal
 
 internal static class CallLocals
 {
-    private static ICallLocal[] _all = [];
     private static readonly object Gate = new();
 
     public static void Add(ICallLocal local)
     {
-        lock (Gate) _all = [.. _all, local];
+        lock (Gate) All = [.. All, local];
     }
 
-    public static ICallLocal[] All => _all;
+    public static ICallLocal[] All { get; private set; } = [];
 }
 
 // Carries the caller's values into the context Reqnroll runs the binding in, null included: that context is kept for
 // the next binding and must not keep a finished call's value.
 internal sealed class CallLocalDelegateInvoker(IBindingDelegateInvoker inner) : IBindingDelegateInvoker
 {
-    public Task<object> InvokeDelegateAsync(Delegate bindingDelegate, object[] invokeArgs, ExecutionContextHolder executionContextHolder)
+    public Task<object> InvokeDelegateAsync(Delegate bindingDelegate, object[] invokeArgs, ExecutionContextHolder executionContext)
     {
         var locals = CallLocals.All;
         // No holder for hooks outside a scenario (test run, feature).
-        if (locals.Length > 0 && executionContextHolder?.Value is { } context)
+        if (locals.Length > 0 && executionContext?.Value is { } context)
         {
             var set = new List<Action>(locals.Length);
             foreach (var local in locals) set.Add(local.Capture());
             ExecutionContext.Run(context.CreateCopy(), _ =>
             {
                 foreach (var apply in set) apply();
-                executionContextHolder!.Value = ExecutionContext.Capture();
+                executionContext.Value = ExecutionContext.Capture();
             }, null);
         }
 
-        return inner.InvokeDelegateAsync(bindingDelegate, invokeArgs, executionContextHolder);
+        return inner.InvokeDelegateAsync(bindingDelegate, invokeArgs, executionContext);
     }
 }

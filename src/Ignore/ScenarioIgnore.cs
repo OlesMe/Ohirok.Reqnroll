@@ -9,19 +9,14 @@ namespace Ohirok.Ignore;
 /// changes per runner: the scenarios an alias covers get <c>@ignore</c> before generation, and the ignore attribute
 /// Reqnroll then generates for the test gets the alias's reason instead of its generic text.
 /// </summary>
-public sealed class ScenarioIgnore
+public sealed class ScenarioIgnore(IDictionary<string, string>? tags)
 {
     const string IgnoreTag = "@ignore";
-    readonly (string Tag, string Reason)[] _aliases;
-
-    public ScenarioIgnore(IDictionary<string, string>? tags)
-    {
-        _aliases = (tags ?? new Dictionary<string, string>())
-            .Where(kv => !string.IsNullOrWhiteSpace(kv.Key))
-            .Select(kv => ("@" + kv.Key.Trim().TrimStart('@'), (kv.Value ?? "").Trim()))
-            .Where(a => !string.Equals(a.Item1, IgnoreTag, StringComparison.OrdinalIgnoreCase))
-            .ToArray();
-    }
+    readonly (string Tag, string Reason)[] _aliases = (tags ?? new Dictionary<string, string>())
+        .Where(kv => !string.IsNullOrWhiteSpace(kv.Key))
+        .Select(kv => ("@" + kv.Key.Trim().TrimStart('@'), (kv.Value ?? "").Trim()))
+        .Where(a => !string.Equals(a.Item1, IgnoreTag, StringComparison.OrdinalIgnoreCase))
+        .ToArray();
 
     /// <summary>The reason of the most specific alias among the tags of a scenario, its rule and its feature
     /// (in that order), or null when none of them is an alias. An alias without a reason gives its own name.</summary>
@@ -90,11 +85,11 @@ public sealed class ScenarioIgnore
         if (own.Any(t => string.Equals(t.Name, IgnoreTag, StringComparison.OrdinalIgnoreCase))) return scenario;
         changed = true;
 
-        Tag[] tags = [.. own, new Tag(scenario.Location, IgnoreTag)];
+        Tag[] all = [.. own, new Tag(scenario.Location, IgnoreTag)];
         var examples = scenario.Examples?.ToArray() ?? [];
         return scenario is ScenarioOutline
-            ? new ScenarioOutline(tags, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples)
-            : new Scenario(tags, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples);
+            ? new ScenarioOutline(all, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples)
+            : new Scenario(all, scenario.Location, scenario.Keyword, scenario.Name, scenario.Description, scenario.Steps, examples);
     }
 
     /// <summary>

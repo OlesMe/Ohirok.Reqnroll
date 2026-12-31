@@ -11,7 +11,7 @@ namespace Ohirok.Ignore;
 /// written to the output with its reason and reported as a <c>StepSkipped</c> issue.</summary>
 internal sealed class IgnoreStepBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBindingInvoker
 {
-    public async Task<object> InvokeBindingAsync(
+    public async Task<object?> InvokeBindingAsync(
         IBinding binding,
         IContextManager contextManager,
         object[] arguments,

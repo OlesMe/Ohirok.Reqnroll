@@ -12,7 +12,7 @@ public abstract class BlockBase
     public StepBlockInfo Steps { get; }
     public CodeMemberMethod Method { get; }
 
-    internal BlockBase(TestClassGenerationContext ctx, CodeMemberMethod method,
+    private protected BlockBase(TestClassGenerationContext ctx, CodeMemberMethod method,
         IReadOnlyList<Step> steps, InjectionScheduler scheduler)
     {
         Context = ctx;

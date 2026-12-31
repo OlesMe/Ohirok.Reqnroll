@@ -13,7 +13,7 @@ namespace Ohirok.Retry.Execution;
 
 internal sealed class RetryBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBindingInvoker
 {
-    public async Task<object> InvokeBindingAsync(
+    public async Task<object?> InvokeBindingAsync(
         IBinding binding,
         IContextManager contextManager,
         object[] arguments,
@@ -68,7 +68,7 @@ internal sealed class RetryBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBi
         };
     }
 
-    private async Task<object> ExecuteWithStepRetry(
+    private async Task<object?> ExecuteWithStepRetry(
         RetryStepAttribute attr,
         IBinding binding,
         IContextManager contextManager,
@@ -78,7 +78,7 @@ internal sealed class RetryBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBi
         ScenarioContext sc)
         => await ExecuteStepRetry(attr.CreateContext(contextManager), binding, contextManager, arguments,
             testTracer, durationHolder, sc);
-    private async Task<object> ExecuteBlockStep(
+    private async Task<object?> ExecuteBlockStep(
         RetryContext ctx,
         IBinding binding,
         IContextManager contextManager,
@@ -94,7 +94,7 @@ internal sealed class RetryBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBi
         return null;
     }
 
-    private async Task<object> ExecuteStepRetry(
+    private async Task<object?> ExecuteStepRetry(
         RetryContext ctx,
         IBinding binding,
         IContextManager contextManager,
@@ -114,10 +114,10 @@ internal sealed class RetryBindingInvoker(IAsyncBindingInvoker inner) : IAsyncBi
         }
         finally
         {
-            ctx.Dispose();
+            ((IDisposable)ctx).Dispose();
         }
     }
-    private async Task<object> ExecuteWithErrorTracking(
+    private async Task<object?> ExecuteWithErrorTracking(
         RetryContext ctx,
         IBinding binding,
         IContextManager contextManager,

@@ -107,7 +107,7 @@ public static class ReportHtmlGenerator
     /// the value is unset, matches no built-in name, and isn't an existing file.</summary>
     private static string? ResolveOverride(string? value, IReadOnlyDictionary<string, string> builtIns)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (value == null || string.IsNullOrWhiteSpace(value))
             return null;
 
         if (builtIns.TryGetValue(value, out var assetPath))

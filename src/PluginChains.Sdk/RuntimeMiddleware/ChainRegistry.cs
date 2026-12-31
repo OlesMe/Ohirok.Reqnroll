@@ -60,7 +60,7 @@ internal sealed class ChainRegistry(Type interfaceType, Type baseType)
         ChainLink[] sorted;
         lock (_lock) sorted = [.. _links.OrderByDescending(x => x.Order)];
 
-        object current = CreateBase(container);
+        var current = CreateBase(container);
         foreach (var link in sorted)
         {
             current = link.Factory != null
@@ -89,9 +89,9 @@ internal sealed class ChainRegistry(Type interfaceType, Type baseType)
         {
             var parms = ctor.GetParameters();
             var args = new object[parms.Length];
-            bool innerUsed = false;
+            var innerUsed = false;
 
-            for (int i = 0; i < parms.Length; i++)
+            for (var i = 0; i < parms.Length; i++)
             {
                 if (!innerUsed && parms[i].ParameterType.IsInstanceOfType(inner))
                 {

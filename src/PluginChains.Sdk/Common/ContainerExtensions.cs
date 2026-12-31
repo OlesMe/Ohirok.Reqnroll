@@ -1,4 +1,5 @@
-﻿using Reqnroll.BoDi;
+﻿using System.Diagnostics.CodeAnalysis;
+using Reqnroll.BoDi;
 
 namespace Ohirok.PluginChains.Common;
 

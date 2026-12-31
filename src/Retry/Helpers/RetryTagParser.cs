@@ -32,7 +32,7 @@ internal static class RetryTagParser
 
     public static bool IsNumberFirstRetries(string tag)
     {
-        int i = 0;
+        var i = 0;
         while (i < tag.Length && char.IsDigit(tag[i])) i++;
         if (i == 0) return false;
         while (i < tag.Length && (tag[i] == '_' || tag[i] == '-')) i++;
@@ -47,7 +47,7 @@ internal static class RetryTagParser
 
         var conditions = new List<string>();
 
-        for (int i = 0; i < tags.Length; i++)
+        for (var i = 0; i < tags.Length; i++)
         {
             var tag = tags[i];
             if (string.IsNullOrEmpty(tag)) continue;
@@ -57,7 +57,7 @@ internal static class RetryTagParser
 
             if (tag.Length == 0) continue;
 
-            if (TryParseAttempts(tag, out int attempts))
+            if (TryParseAttempts(tag, out var attempts))
             {
                 ctx.MaxAttempts = attempts;
             }
@@ -94,7 +94,7 @@ internal static class RetryTagParser
 
         if (char.IsDigit(tag[0]))
         {
-            int numEnd = 0;
+            var numEnd = 0;
             while (numEnd < tag.Length && char.IsDigit(tag[numEnd])) numEnd++;
             if (!int.TryParse(tag.Substring(0, numEnd), out var number)) return false;
 
@@ -166,16 +166,16 @@ internal static class RetryTagParser
         value = TimeSpan.Zero;
         if (string.IsNullOrEmpty(s)) return false;
 
-        int start = 0;
+        var start = 0;
         while (start < s.Length && IsDelimiter(s[start])) start++;
         if (requireDelimiter && start == 0) return false;   // "timeout:30s" yes, "timeoutfoo" / "timeout30s" no
         if (start >= s.Length) return false;
 
-        int numStart = start;
+        var numStart = start;
         while (start < s.Length && char.IsDigit(s[start])) start++;
         if (start == numStart) return false;
 
-        if (!double.TryParse(s.Substring(numStart, start - numStart), out double num))
+        if (!double.TryParse(s.Substring(numStart, start - numStart), out var num))
             return false;
 
         while (start < s.Length && IsDelimiter(s[start])) start++;
@@ -245,13 +245,13 @@ internal static class RetryTagParser
     {
         if (string.IsNullOrEmpty(s)) return;
 
-        int i = 0;
+        var i = 0;
         while (i < s.Length)
         {
             while (i < s.Length && IsValueDelimiter(s[i])) i++;
             if (i >= s.Length) break;
 
-            int start = i;
+            var start = i;
             while (i < s.Length && !IsValueDelimiter(s[i])) i++;
 
             if (i > start)
@@ -273,7 +273,7 @@ internal static class RetryTagParser
     private static bool StartsWithIgnoreCase(string s, string prefix)
     {
         if (s.Length < prefix.Length) return false;
-        for (int i = 0; i < prefix.Length; i++)
+        for (var i = 0; i < prefix.Length; i++)
             if (char.ToLowerInvariant(s[i]) != char.ToLowerInvariant(prefix[i]))
                 return false;
         return true;
@@ -292,11 +292,11 @@ internal static class RetryTagParser
         value = 0;
         if (string.IsNullOrEmpty(s)) return false;
 
-        int start = 0;
+        var start = 0;
         while (start < s.Length && IsDelimiter(s[start])) start++;
         if (start == 0) return false;   // keyword + delimiter + number: "retry:3" yes, "retry3" no
 
-        int end = start;
+        var end = start;
         while (end < s.Length && char.IsDigit(s[end])) end++;
 
         if (end > start)

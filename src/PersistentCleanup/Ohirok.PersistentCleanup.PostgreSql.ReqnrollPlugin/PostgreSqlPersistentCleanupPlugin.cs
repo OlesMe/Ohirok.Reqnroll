@@ -8,9 +8,9 @@ namespace Ohirok.PersistentCleanup.PostgreSql.ReqnrollPlugin;
 
 public sealed class PostgreSqlPersistentCleanupPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        PersistentCleanupBootstrap.Setup<PostgreSqlCleanupConfig>(e,
+        PersistentCleanupBootstrap.Setup<PostgreSqlCleanupConfig>(runtimePluginEvents,
             cfg => new PostgreSqlCleanupStorage(cfg.ConnectionString, cfg.AutoCreateDb));
     }
 }

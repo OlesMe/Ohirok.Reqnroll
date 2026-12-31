@@ -7,7 +7,6 @@ internal sealed class PostgreSqlCleanupConfig : CleanupConfigBase
 
 internal static class PostgreSqlConfigHelper
 {
-    private static PostgreSqlCleanupConfig _cached;
     public static PostgreSqlCleanupConfig Config =>
-        _cached ??= CleanupConfigHelper.GetConfig<PostgreSqlCleanupConfig>();
+        field ??= CleanupConfigHelper.GetConfig<PostgreSqlCleanupConfig>();
 }

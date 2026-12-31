@@ -35,12 +35,12 @@ internal static class HashtagCache
         var steps = CollectSteps(doc.ReqnrollFeature);
         steps.Sort((a, b) => a.line.CompareTo(b.line));
 
-        for (int i = 0; i < steps.Count; i++)
+        for (var i = 0; i < steps.Count; i++)
         {
-            int upperBound = steps[i].containerLine;
+            var upperBound = steps[i].containerLine;
 
             // Find previous step in same container
-            for (int j = i - 1; j >= 0; j--)
+            for (var j = i - 1; j >= 0; j--)
             {
                 if (steps[j].containerLine == steps[i].containerLine)
                 {
@@ -52,7 +52,7 @@ internal static class HashtagCache
             // Hashtags given by IStepHashtagSource interceptors come first, so the written ones come after and win
             // for plugins that use the last value of a setting.
             var tags = new List<string>(Invoke.SourcedStepHashtags(steps[i].step));
-            for (int ln = upperBound + 1; ln < steps[i].line; ln++)
+            for (var ln = upperBound + 1; ln < steps[i].line; ln++)
             {
                 if (comments.TryGetValue(ln, out var text))
                     tags.AddRange(HashtagExtractor.Extract(text));

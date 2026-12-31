@@ -241,7 +241,7 @@ public static class EnvelopeModelBuilder
 
         string? BackgroundOf(Step? step) => step != null && backgroundByStepId.TryGetValue(step.Id, out var b) ? b : null;
 
-        List<string> Tags(IEnumerable<Tag> tags) => tags?.Select(t => t.Name).ToList() ?? [];
+        static List<string> Tags(IEnumerable<Tag> tags) => tags?.Select(t => t.Name).ToList() ?? [];
 
         // The pickle's steps (Background included), as they would have run, each Skipped.
         List<ReportStep> NotRunSteps(Pickle pickle) => [.. (pickle.Steps ?? [])

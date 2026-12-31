@@ -33,8 +33,8 @@ public sealed class RetryContext : ReqnrollContext
 
     public int Attempt { get; internal set; }
     public RetryStatus Status { get; internal set; }
-    public Exception LastException { get; internal set; }
-    public Exception FirstException { get; internal set; }
+    public Exception? LastException { get; internal set; }
+    public Exception? FirstException { get; internal set; }
     public DateTime LoopStartTime { get; internal set; }
     public DateTime AttemptStartTime { get; internal set; }
 
@@ -44,8 +44,8 @@ public sealed class RetryContext : ReqnrollContext
     public TimeSpan Elapsed => LoopStartTime != default ? DateTime.UtcNow - LoopStartTime : TimeSpan.Zero;
     public TimeSpan AttemptElapsed => AttemptStartTime != default ? DateTime.UtcNow - AttemptStartTime : TimeSpan.Zero;
 
-    internal ScenarioContext CurrentScenarioContext { get; set; }
-    internal Dictionary<string, object> ScenarioBackup { get; set; }
+    internal ScenarioContext? CurrentScenarioContext { get; set; }
+    internal Dictionary<string, object?>? ScenarioBackup { get; set; }
     internal bool HasFailedInCurrentAttempt { get; set; }
     internal bool ShouldContinueLoop { get; set; }
 
@@ -76,7 +76,7 @@ public sealed class RetryContext : ReqnrollContext
         Status = RetryStatus.None;
     }
 
-    internal void InitFromScenarioContext(ScenarioContext sc, string[] hashtags = null)
+    internal void InitFromScenarioContext(ScenarioContext sc, string[]? hashtags = null)
     {
         CurrentScenarioContext = sc;
         Hashtags = hashtags ?? [];
@@ -91,11 +91,11 @@ public sealed class RetryContext : ReqnrollContext
 
     internal void RebuildAllTags()
     {
-        int total = FeatureTags.Length + RuleTags.Length + ScenarioTags.Length + Hashtags.Length;
+        var total = FeatureTags.Length + RuleTags.Length + ScenarioTags.Length + Hashtags.Length;
         if (total == 0) { AllTags = []; return; }
 
         var all = new string[total];
-        int idx = 0;
+        var idx = 0;
         FeatureTags.CopyTo(all, idx); idx += FeatureTags.Length;
         RuleTags.CopyTo(all, idx); idx += RuleTags.Length;
         ScenarioTags.CopyTo(all, idx); idx += ScenarioTags.Length;
@@ -144,7 +144,7 @@ public sealed class RetryContext : ReqnrollContext
 
     internal bool CheckTimeout() => Timeout > TimeSpan.Zero && Elapsed > Timeout;
 
-    public new void Dispose()
+    protected override void Dispose()
     {
         CurrentScenarioContext = null;
         ScenarioBackup = null;

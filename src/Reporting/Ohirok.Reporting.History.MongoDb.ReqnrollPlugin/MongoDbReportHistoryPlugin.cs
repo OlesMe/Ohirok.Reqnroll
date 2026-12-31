@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.MongoDb.ReqnrollPlugin;
 
 public sealed class MongoDbReportHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<MongoDbHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<MongoDbHistoryConfig>(runtimePluginEvents,
             cfg => new MongoDbHistoryStorage(cfg.ConnectionString, cfg.DatabaseName, cfg.CollectionName));
     }
 }

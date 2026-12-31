@@ -106,7 +106,7 @@ public sealed class MongoDbCleanupStorage : ICleanupStorage
     public async Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default)
     {
         var f = Builders<MongoCleanupRecord>.Filter;

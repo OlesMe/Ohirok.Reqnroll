@@ -13,14 +13,14 @@ public sealed class SoftAssertContext
     public string[] AllTags { get; internal set; } = [];
 
     /// <summary>Set for <c>[OnSoftFailure]</c>; the exception just captured for the current step.</summary>
-    public Exception Error { get; internal set; }
+    public Exception? Error { get; internal set; }
 
     /// <summary>Set for <c>[OnSoftFlush]</c>; all soft failures accumulated so far in the scenario.</summary>
-    public AggregateAssertionException Aggregate { get; internal set; }
+    public AggregateAssertionException? Aggregate { get; internal set; }
 
-    internal ScenarioContext CurrentScenarioContext { get; set; }
+    internal ScenarioContext CurrentScenarioContext { get; set; } = null!;
 
-    internal static SoftAssertContext ForScenario(ScenarioContext sc, string[] hashtags = null)
+    internal static SoftAssertContext ForScenario(ScenarioContext sc, string[]? hashtags = null)
     {
         var fc = sc.ScenarioContainer.Resolve<FeatureContext>();
         var featureTags = fc?.FeatureInfo?.Tags ?? [];
@@ -29,7 +29,7 @@ public sealed class SoftAssertContext
         hashtags ??= [];
 
         var allTags = new string[featureTags.Length + ruleTags.Length + scenarioTags.Length + hashtags.Length];
-        int idx = 0;
+        var idx = 0;
         featureTags.CopyTo(allTags, idx); idx += featureTags.Length;
         ruleTags.CopyTo(allTags, idx); idx += ruleTags.Length;
         scenarioTags.CopyTo(allTags, idx); idx += scenarioTags.Length;

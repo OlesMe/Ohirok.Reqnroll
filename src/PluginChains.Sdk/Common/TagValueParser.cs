@@ -43,7 +43,7 @@ public static class TagValueParser
 
         // Extract content from brackets/parentheses or directly
         var content = ExtractContent(afterKw);
-        if (string.IsNullOrEmpty(content))
+        if (content is not { Length: > 0 })
         {
             values = [];
             return true;
@@ -70,19 +70,19 @@ public static class TagValueParser
         if (string.IsNullOrEmpty(s)) return null;
 
         // Remove leading delimiters
-        int start = 0;
+        var start = 0;
         while (start < s.Length && IsOpeningDelimiter(s[start])) start++;
 
         if (start >= s.Length) return null;
 
         // Find content end (closing bracket or end of string)
-        int end = s.Length;
+        var end = s.Length;
 
         // If we started with opening bracket, find matching closing
         if (start > 0)
         {
-            char closingChar = GetClosingChar(s[start - 1]);
-            int closeIdx = s.IndexOf(closingChar, start);
+            var closingChar = GetClosingChar(s[start - 1]);
+            var closeIdx = s.IndexOf(closingChar, start);
             if (closeIdx > start)
                 end = closeIdx;
         }
@@ -141,21 +141,21 @@ public static class TagValueParser
         if (string.IsNullOrEmpty(s)) return null;
 
         // Try leading number
-        int end = 0;
+        var end = 0;
         while (end < s.Length && char.IsDigit(s[end])) end++;
         if (end > 0) return s.Substring(0, end);
 
         // Try trailing number
-        int start = s.Length - 1;
+        var start = s.Length - 1;
         while (start >= 0 && char.IsDigit(s[start])) start--;
         if (start < s.Length - 1) return s.Substring(start + 1);
 
         // Try number anywhere after delimiter
-        for (int i = 0; i < s.Length; i++)
+        for (var i = 0; i < s.Length; i++)
         {
             if (char.IsDigit(s[i]))
             {
-                int j = i;
+                var j = i;
                 while (j < s.Length && char.IsDigit(s[j])) j++;
                 return s.Substring(i, j - i);
             }
@@ -212,7 +212,7 @@ public static class TagValueParser
         if (string.IsNullOrEmpty(value)) return false;
 
         // Handle negation prefix
-        bool negate = pattern[0] == '!';
+        var negate = pattern[0] == '!';
         if (negate) pattern = pattern.Substring(1).Trim();
         if (string.IsNullOrEmpty(pattern)) return !negate;
 
@@ -277,17 +277,17 @@ public static class TagValueParser
     private static bool TryParseTime(string? s, out TimeSpan value)
     {
         value = TimeSpan.Zero;
-        if (string.IsNullOrEmpty(s)) return false;
+        if (s is not { Length: > 0 }) return false;
 
         s = s.Trim();
 
         // Extract number
-        int i = 0;
+        var i = 0;
         while (i < s.Length && (char.IsDigit(s[i]) || s[i] == '.')) i++;
         if (i == 0) return false;
 
         if (!double.TryParse(s.Substring(0, i), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out double num)) return false;
+                System.Globalization.CultureInfo.InvariantCulture, out var num)) return false;
 
         // Extract unit
         var unit = s.Substring(i).Trim().ToLowerInvariant();
@@ -319,9 +319,9 @@ public static class TagValueParser
             var options = (comparison == StringComparison.OrdinalIgnoreCase)
                 ? System.Text.RegularExpressions.RegexOptions.IgnoreCase
                 : System.Text.RegularExpressions.RegexOptions.None;
-            return System.Text.RegularExpressions.Regex.IsMatch(value, regexPattern, options);
+            return System.Text.RegularExpressions.Regex.IsMatch(value, regexPattern, options, TimeSpan.FromSeconds(1));
         }
-        catch
+        catch (ArgumentException)
         {
             return false;
         }

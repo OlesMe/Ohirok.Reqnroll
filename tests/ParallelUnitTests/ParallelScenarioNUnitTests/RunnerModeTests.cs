@@ -38,12 +38,12 @@ public class RunnerModeTests
     [Test]
     public void NUnit_an_exclusive_plain_scenario_is_a_non_parallelizable_method()
         => Assert.That(Attributes("nunit", Exclusive(ParallelSource.Scenario), false),
-            Is.EqualTo(new[] { "Method:NUnit.Framework.NonParallelizableAttribute" }));
+            Is.EqualTo(["Method:NUnit.Framework.NonParallelizableAttribute"]));
 
     [Test]
     public void NUnit_an_exclusive_feature_is_a_non_parallelizable_class_even_with_rows()
         => Assert.That(Attributes("nunit", Exclusive(ParallelSource.Feature), true),
-            Is.EqualTo(new[] { "Class:NUnit.Framework.NonParallelizableAttribute" }));
+            Is.EqualTo(["Class:NUnit.Framework.NonParallelizableAttribute"]));
 
     [Test]
     public void NUnit_an_exclusive_scenario_with_rows_cannot_be_expressed_below_the_feature()
@@ -52,7 +52,7 @@ public class RunnerModeTests
 
     [Test]
     public void NUnit_sequential_rows_are_a_non_parallelizable_method()
-        => Assert.That(Attributes("nunit", Max(1), true), Is.EqualTo(new[] { "Method:NUnit.Framework.NonParallelizableAttribute" }));
+        => Assert.That(Attributes("nunit", Max(1), true), Is.EqualTo(["Method:NUnit.Framework.NonParallelizableAttribute"]));
 
     [Test]
     public void NUnit_a_limit_on_a_scenario_without_rows_needs_nothing()
@@ -71,9 +71,9 @@ public class RunnerModeTests
     public void MSTest_an_exclusive_scenario_is_a_do_not_parallelize_method_and_a_feature_a_class()
     {
         Assert.That(Attributes("mstest", Exclusive(ParallelSource.Scenario), true),
-            Is.EqualTo(new[] { "Method:Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelizeAttribute" }));
+            Is.EqualTo(["Method:Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelizeAttribute"]));
         Assert.That(Attributes("mstest4", Exclusive(ParallelSource.Feature), false),
-            Is.EqualTo(new[] { "Class:Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelizeAttribute" }));
+            Is.EqualTo(["Class:Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelizeAttribute"]));
     }
 
     [Test]
@@ -98,7 +98,7 @@ public class RunnerModeTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(expression.Attributes.Select(a => $"{a.Target}:{a.Name}"), Is.EqualTo(new[] { "Class:Xunit.CollectionAttribute" }));
+            Assert.That(expression.Attributes.Select(a => $"{a.Target}:{a.Name}"), Is.EqualTo(["Class:Xunit.CollectionAttribute"]));
             Assert.That(expression.Attributes[0].Argument, Is.EqualTo("Ohirok.Exclusive.Feature"));
             Assert.That(expression.ExclusiveCollection, Is.True);
         });
@@ -122,14 +122,14 @@ public class RunnerModeTests
     [Test]
     public void TUnit_exclusive_is_not_in_parallel_on_the_method_or_the_class()
     {
-        Assert.That(Attributes("tunit", Exclusive(ParallelSource.Scenario), true), Is.EqualTo(new[] { "Method:TUnit.Core.NotInParallelAttribute" }));
-        Assert.That(Attributes("tunit", Exclusive(ParallelSource.Feature), false), Is.EqualTo(new[] { "Class:TUnit.Core.NotInParallelAttribute" }));
+        Assert.That(Attributes("tunit", Exclusive(ParallelSource.Scenario), true), Is.EqualTo(["Method:TUnit.Core.NotInParallelAttribute"]));
+        Assert.That(Attributes("tunit", Exclusive(ParallelSource.Feature), false), Is.EqualTo(["Class:TUnit.Core.NotInParallelAttribute"]));
     }
 
     [Test]
     public void TUnit_sequential_rows_are_not_in_parallel_under_a_key_of_their_own()
         => Assert.That(Attributes("tunit", Max(1), true, "Cart.Checkout"),
-            Is.EqualTo(new[] { "Method:TUnit.Core.NotInParallelAttribute(scenario:Cart.Checkout)" }));
+            Is.EqualTo(["Method:TUnit.Core.NotInParallelAttribute(scenario:Cart.Checkout)"]));
 
     [Test]
     public void TUnit_a_limit_above_one_on_rows_uses_a_limiter_of_the_scenario()
@@ -148,7 +148,7 @@ public class RunnerModeTests
     [Test]
     public void TUnit_a_group_of_one_is_a_shared_key_and_a_larger_group_uses_the_generated_limiter()
     {
-        Assert.That(Attributes("tunit", Group("db", 1), false), Is.EqualTo(new[] { "Method:TUnit.Core.NotInParallelAttribute(group:db)" }));
+        Assert.That(Attributes("tunit", Group("db", 1), false), Is.EqualTo(["Method:TUnit.Core.NotInParallelAttribute(group:db)"]));
 
         var attribute = RunnerMode.Express("tunit", Group("ui", 3), false, "Feature", "Scenario").Attributes.Single();
         Assert.That(attribute.Name, Is.EqualTo("TUnit.Core.ParallelLimiterAttribute"));

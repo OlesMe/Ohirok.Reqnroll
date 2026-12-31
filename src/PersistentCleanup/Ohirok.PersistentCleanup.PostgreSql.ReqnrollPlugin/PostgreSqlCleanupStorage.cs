@@ -194,7 +194,7 @@ public sealed class PostgreSqlCleanupStorage : ICleanupStorage
     public async Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default)
     {
         using var connection = new NpgsqlConnection(_connectionString);
@@ -228,8 +228,8 @@ public sealed class PostgreSqlCleanupStorage : ICleanupStorage
     }
 
     // Explicitly typed parameters: Npgsql cannot infer the type of a NULL value.
-    private static NpgsqlParameter Text(string name, string value) =>
-        new NpgsqlParameter(name, NpgsqlDbType.Text) { Value = (object)value ?? DBNull.Value };
+    private static NpgsqlParameter Text(string name, string? value) =>
+        new NpgsqlParameter(name, NpgsqlDbType.Text) { Value = (object?)value ?? DBNull.Value };
 
     private static NpgsqlParameter Int(string name, int? value) =>
         new NpgsqlParameter(name, NpgsqlDbType.Integer) { Value = value.HasValue ? value.Value : DBNull.Value };

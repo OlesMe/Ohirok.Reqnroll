@@ -8,9 +8,9 @@ namespace Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin;
 
 public sealed class PostgreSqlReportHistoryPlugin : IRuntimePlugin
 {
-    public void Initialize(RuntimePluginEvents e, RuntimePluginParameters p, UnitTestProviderConfiguration u)
+    public void Initialize(RuntimePluginEvents runtimePluginEvents, RuntimePluginParameters runtimePluginParameters, UnitTestProviderConfiguration unitTestProviderConfiguration)
     {
-        ReportHistoryBootstrap.Setup<PostgreSqlHistoryConfig>(e,
+        ReportHistoryBootstrap.Setup<PostgreSqlHistoryConfig>(runtimePluginEvents,
             cfg => new PostgreSqlHistoryStorage(cfg.ConnectionString, cfg.AutoCreateDb));
     }
 }

@@ -9,7 +9,6 @@ internal sealed class RedisCleanupConfig : CleanupConfigBase
 
 internal static class RedisConfigHelper
 {
-    private static RedisCleanupConfig _cached;
     public static RedisCleanupConfig Config =>
-        _cached ??= CleanupConfigHelper.GetConfig<RedisCleanupConfig>();
+        field ??= CleanupConfigHelper.GetConfig<RedisCleanupConfig>();
 }

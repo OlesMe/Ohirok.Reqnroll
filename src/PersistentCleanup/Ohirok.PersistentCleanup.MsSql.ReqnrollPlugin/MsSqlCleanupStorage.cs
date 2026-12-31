@@ -196,7 +196,7 @@ public sealed class MsSqlCleanupStorage : ICleanupStorage
     public async Task<int> DeleteWhereAsync(
         DateTime? olderThan,
         CleanupStatus? status,
-        string scope,
+        string? scope,
         CancellationToken ct = default)
     {
         using var connection = new SqlConnection(_connectionString);
@@ -229,7 +229,7 @@ public sealed class MsSqlCleanupStorage : ICleanupStorage
         return await command.ExecuteNonQueryAsync(ct);
     }
 
-    private static object Db(object value) => value ?? DBNull.Value;
+    private static object Db(object? value) => value ?? DBNull.Value;
 
     // DATETIME2 comes back with Kind=Unspecified; everything stored here is UTC.
     private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);

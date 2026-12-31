@@ -72,13 +72,13 @@ public class IgnoreReasonRuntimeProviderTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(runner.Calls, Is.EqualTo(new[]
-            {
+            Assert.That(runner.Calls, Is.EqualTo(
+            [
                 "ignore: Known product defect",
                 "ignore: The scenario has been skipped.",
                 "pending: p",
                 "inconclusive: i",
-            }));
+            ]));
             Assert.That(withReason.DetectExecutionStatus(new Exception()), Is.EqualTo(ScenarioExecutionStatus.Skipped));
         });
     }
