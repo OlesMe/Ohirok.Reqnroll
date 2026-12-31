@@ -125,6 +125,8 @@ Scenario: External API call
 - **What a hashtag is.** A `#` that is the first character of the comment text or follows a space or tab, immediately followed by a non-whitespace character, up to the next space or tab. `# text` (with a space) is plain text, and so is a `#` inside a word or URL (`issue#123`, `http://x/#anchor`).
 - **Raw tokens.** The token is returned without the `#`, exactly as written, case included. Punctuation belongs to the token (`#retry:3.` gives `retry:3.`). Structured values are up to the consumer; use `name:value`.
 - **Outlines.** The hashtags of an outline step are literal text shared by all examples; `<parameters>` are not substituted in comments.
+- **Hashtags above a Background.** `CommentHashtags.Above(document, line)` reads the comment directly above an element that
+  Gherkin allows no tags on.
 - **Hashtags from a plugin.** An interceptor that also implements `IStepHashtagSource` (`Ohirok.GenerationInterceptor.Core`)
   gives steps hashtags of its own: `GetStepHashtags(step)` is asked for every step, and what it returns is part of that
   step's hashtags for every interceptor and plugin, before the written ones (so for a setting read as its last value the
@@ -208,7 +210,7 @@ replacement alike.
 
 | Service | Chain it in | Used by | Ohirok plugins that do |
 | --- | --- | --- | --- |
-| `IAsyncBindingInvoker` | test thread | `TestExecutionEngine`, `StepArgumentTypeConverter` | Retry, XFail, SoftAssert, Ignore, OpenTelemetry, HookFailure, Parallel |
+| `IAsyncBindingInvoker` | test thread | `TestExecutionEngine`, `StepArgumentTypeConverter` | Retry, XFail, SoftAssert, Ignore, OpenTelemetry, HookFailure, Parallel, SharedContexts |
 | `IBindingDelegateInvoker` | global (`BindingInvoker` takes it there) | `BindingInvoker` | Parallel |
 | `IUnitTestRuntimeProvider` (the runner's, an instance in the global container) | test thread | `TestExecutionEngine` (`TestIgnore`, `TestPending`, `TestInconclusive`) | Ignore |
 
@@ -259,11 +261,13 @@ For reference, the defaults of the Ohirok plugins (configurable in the plugin's 
 | Ignore | 600 | 1000 |
 | OpenTelemetry | none (runtime only) | 3000 |
 | HookFailure | none (runtime only) | 4000 |
+| SharedContexts | 1000000 (not configurable) | -4000 and 5000 (not configurable) |
 
 The runtime defaults settle the usual combinations, from the outside in:
 
 | Order | Link | Why it sits there |
 | ---: | --- | --- |
+| -4000 | SharedContexts | Ties the mark of a `#once` step to its call before anything waits. |
 | -3000 | StepHashtags | The step's hashtags are tied to its call before anything around it waits. |
 | -2000 | Parallel | The call is detached as a whole, so every wrapper below runs for that step alone. |
 | -1000 | SoftAssert | Captures only what is left after the retries. |
@@ -271,6 +275,7 @@ The runtime defaults settle the usual combinations, from the outside in:
 | 1000 | Ignore | A skipped step is not judged by what follows. |
 | 2000 | XFail | An expected failure is settled before Retry sees it, so it is not retried. |
 | 3000, 4000 | OpenTelemetry, HookFailure | Closest to the binding. |
+| 5000 | SharedContexts | Does not call the method of a `#once` step that another scenario ran; the plugins above see an ordinary step. |
 
 StepHashtags is the outermost generation layer on purpose: it publishes a step's hashtags before any other plugin's injected code for that step runs, and clears them after.
 

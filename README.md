@@ -274,6 +274,7 @@ Raise an issue, open a discussion, propose a PR, fork it, or just use it — I'l
 | `Ohirok.AutoTags.ReqnrollPlugin` | Tags and step hashtags from step texts |
 | `Ohirok.Ignore.ReqnrollPlugin` | Ignoring scenarios and steps with a reason |
 | `Ohirok.HookFailure.ReqnrollPlugin` | What happens when a cleanup hook fails |
+| `Ohirok.SharedContexts.ReqnrollPlugin` | Hooks and contexts for a rule and for a whole feature, a Background that runs once |
 | `Ohirok.OpenTelemetry.ReqnrollPlugin` | OpenTelemetry traces of test runs |
 | `Ohirok.PersistentCleanup.Core` | Cleanup engine and storage contract (arrives with an adapter) |
 | `Ohirok.PersistentCleanup.Sqlite.ReqnrollPlugin`, `Ohirok.PersistentCleanup.PostgreSql.ReqnrollPlugin`, `Ohirok.PersistentCleanup.MsSql.ReqnrollPlugin`, `Ohirok.PersistentCleanup.MySql.ReqnrollPlugin`, `Ohirok.PersistentCleanup.MongoDb.ReqnrollPlugin`, `Ohirok.PersistentCleanup.CosmosDb.ReqnrollPlugin`, `Ohirok.PersistentCleanup.Redis.ReqnrollPlugin` | Cleanup storage adapters |
