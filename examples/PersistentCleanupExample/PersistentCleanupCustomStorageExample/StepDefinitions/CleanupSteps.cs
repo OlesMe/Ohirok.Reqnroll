@@ -33,9 +33,9 @@ public class CleanupSteps(ICleanupService cleanupService)
     [Then("the custom storage should contain a completed cleanup record for {string}")]
     public static void ThenCustomStorageShouldContainCompletedRecordFor(string key)
     {
-        Assert.That(CleanupHooks.SharedStorage.Records,
-            Has.Some.Matches<CleanupRecord>(r => r!.MethodKey == "DeleteTempUser"
-                && r.ArgumentsJson!.Contains(key) && r.Status == CleanupStatus.Completed));
+        var completed = CleanupHooks.SharedStorage.Records.Where(r => r.MethodKey == "DeleteTempUser"
+            && r.ArgumentsJson!.Contains(key) && r.Status == CleanupStatus.Completed);
+        Assert.That(completed, Is.Not.Empty);
     }
 
     [Then("the freshly created storage passed to PerformAllAsync should remain untouched")]
