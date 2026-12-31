@@ -98,18 +98,22 @@ public sealed class Steps(IReqnrollOutputHelper output, ScenarioContext context,
 
     private readonly TaskCompletionSource _firstEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    [Then("{word} ends before the next one begins")]
-    public void Ends(string name) => _firstEnded.TrySetResult();
+    private bool _firstLeft;
 
-    [Then("{word} begins after it")]
-    public void Begins(string name) { }
+    [Then("{word} runs apart from the other")]
+    public void RunsApart(string name) => _firstEnded.TrySetResult();
 
-    // A hook is not part of the step's own time, so waiting here keeps the two methods apart.
+    // A hook is not part of the step's own time, so waiting here keeps the two methods apart. Hooks run one at a time
+    // in any order: whichever step comes first goes on, and only the other one waits.
     [BeforeParallelStep("@apart")]
-    public async Task KeepApart(ParallelStepContext step)
+    public async Task KeepApart()
     {
-        if (!step.Text.EndsWith("begins after it", StringComparison.Ordinal))
+        if (!_firstLeft)
+        {
+            _firstLeft = true;
             return;
+        }
+
         await _firstEnded.Task.WaitAsync(TimeSpan.FromSeconds(10));
         await Task.Delay(100);
     }

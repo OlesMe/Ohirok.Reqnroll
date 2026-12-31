@@ -56,7 +56,7 @@ Scenario: soft assert on parallel steps
 @apart
 Scenario: steps that did not overlap are named
     #parallel
-    Then alpha ends before the next one begins
+    Then alpha runs apart from the other
     #parallel
-    Then beta begins after it
+    Then beta runs apart from the other
     Then a step that fails at once
