@@ -29,4 +29,8 @@
 
   <Import Project="$(OhirokRepoRootDir)GeneratorPluginPackaging.targets" />
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="VariantsTransformationNUnitTests" />
+  </ItemGroup>
+
 </Project>

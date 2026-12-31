@@ -11,6 +11,18 @@ namespace Ohirok.Variants
         [JsonPropertyName("keys")]
         public string[] Keys { get; set; } = [];
 
+        /// <summary>The tag of an Examples table whose rows are variants.</summary>
+        [JsonPropertyName("tableTag")]
+        public string TableTag { get; set; } = "variants";
+
+        /// <summary>The tag of a scenario, a rule or a feature that runs every pair of variants instead of all combinations.</summary>
+        [JsonPropertyName("pairwiseTag")]
+        public string PairwiseTag { get; set; } = "pairwise";
+
+        /// <summary>The tag of an Examples table whose rows are combinations to leave out.</summary>
+        [JsonPropertyName("excludingTag")]
+        public string ExcludingTag { get; set; } = "excluding";
+
         [JsonPropertyName("generationInterceptorOrder")]
         public int GenerationInterceptorOrder { get; set; } = 1000;
     }

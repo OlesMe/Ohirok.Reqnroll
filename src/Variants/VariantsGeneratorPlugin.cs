@@ -27,6 +27,9 @@ namespace Ohirok.Variants
         public override int Order => VariantsConfig.Section.GenerationInterceptorOrder;
 
         public override Reqnroll.Parser.ReqnrollDocument TransformDocument(Reqnroll.Parser.ReqnrollDocument document)
-            => new VariantsTransformation(VariantsConfig.Section.Keys).Transform(document);
+        {
+            var section = VariantsConfig.Section;
+            return new VariantsTransformation(section.Keys, section.TableTag, section.PairwiseTag, section.ExcludingTag).Transform(document);
+        }
     }
 }
