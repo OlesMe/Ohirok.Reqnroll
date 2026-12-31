@@ -35,6 +35,6 @@
   {
     "scenario": "steps that did not overlap are named",
     "error": "^InvalidOperationException: unrelated failure",
-    "log": "did not overlap, each ended before the next one began: 'alpha ends before the next one begins', 'beta begins after it'"
+    "log": "did not overlap, each ended before the next one began: 'alpha runs apart from the other', 'beta runs apart from the other'"
   }
 ]
