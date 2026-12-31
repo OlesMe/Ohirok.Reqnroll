@@ -2419,6 +2419,8 @@
         // Run history lives on its own row under the title (a distinct control, not a tag).
         var historyStrip = buildScenarioHistoryStrip(scenario.recentRuns, node);
         if (historyStrip) header.appendChild(historyStrip);
+        var slowdown = viewing ? null : scenarioSlowdown(node);
+        if (slowdown) header.appendChild(el('div', 'scenario-slower', 'Much slower than before: ' + describeSlowdown(slowdown) + ' (last ' + slowdown.runs + ' passed runs)'));
 
         container.appendChild(header);
 
@@ -2578,6 +2580,185 @@
         if (node.children.length) container.appendChild(buildDetailChildrenList(node.children));
     }
 
+    // What failed scenarios share and passed ones do not. A wrong hint is worse than none, so a trait is named only
+    // when enough scenarios failed with it, nearly all that have it failed, and it fails clearly more often than the rest.
+    var COMMON_MIN_FAILED = 3;
+    var COMMON_MIN_SHARE = 0.8;
+    var COMMON_MIN_RATIO = 2;
+
+    // items: [{ id, failed, definition, traits: [{ kind, label, column }] }], one per scenario that passed or failed.
+    // Returns [{ labels, kind, failed: [id], total, rest: { failed, total } }], the most failures first.
+    function findCommonFailures(items) {
+        var byTrait = {}, order = [];
+        items.forEach(function (item) {
+            item.traits.forEach(function (t) {
+                var key = t.kind + '\n' + t.label;
+                var trait = byTrait[key];
+                if (!trait) { trait = byTrait[key] = { trait: t, failed: [], total: 0, definitions: {} }; order.push(trait); }
+                trait.total++;
+                if (item.failed) { trait.failed.push(item.id); trait.definitions[item.definition] = true; }
+            });
+        });
+
+        var bySet = {}, found = [];
+        order.forEach(function (c) {
+            if (c.failed.length < COMMON_MIN_FAILED || c.failed.length / c.total < COMMON_MIN_SHARE) return;
+            var kind = c.trait.kind;
+            // The rows of one outline share all its tags: that they fail together says nothing about the tag.
+            if (kind === 'tag' && Object.keys(c.definitions).length < 2) return;
+            var rest = { failed: 0, total: 0 };
+            if (kind === 'tag' || kind === 'value') {
+                items.forEach(function (item) {
+                    if (item.traits.some(function (t) { return t.kind === kind && t.label === c.trait.label; })) return;
+                    // A value is compared with the other values of its column.
+                    if (kind === 'value' && !item.traits.some(function (t) { return t.kind === kind && t.column === c.trait.column; })) return;
+                    rest.total++;
+                    if (item.failed) rest.failed++;
+                });
+                if (!rest.total || c.failed.length / c.total < COMMON_MIN_RATIO * rest.failed / rest.total) return;
+            }
+            var set = (kind === 'error' || kind === 'hook' ? kind : 'trait') + '\n' + c.failed.join('\n');
+            if (bySet[set]) { bySet[set].labels.push(c.trait.label); return; }
+            found.push(bySet[set] = { labels: [c.trait.label], kind: kind, failed: c.failed, total: c.total, rest: rest });
+        });
+        return found.sort(function (a, b) { return b.failed.length - a.failed.length; });
+    }
+
+    // Errors that differ only in numbers, ids and addresses are the same error.
+    function errorSignature(message) {
+        var line = String(message || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean)[0] || '';
+        return line
+            .replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi, '…')
+            .replace(/\b0x[0-9a-f]+\b/gi, '…')
+            .replace(/\d+(?:[.,:]\d+)*/g, '…');
+    }
+
+    function failureTraits(scenario) {
+        var traits = [], seen = {};
+        function add(kind, label, column) {
+            if (!label || seen[kind + label]) return;
+            seen[kind + label] = true;
+            traits.push({ kind: kind, label: label, column: column });
+        }
+        (scenario.tags || []).forEach(function (t) { add('tag', t); });
+        (scenario.filterMatches || []).forEach(function (m) { if (!isOtherMatch(m)) add('tag', m.group + ': ' + m.label); });
+        var values = scenario.argumentValues || {};
+        Object.keys(values).forEach(function (column) { add('value', column + ' = ' + values[column], column); });
+        if (scenario.status !== 'Failed') return traits;
+        var steps = scenario.steps || [];
+        var hooks = (scenario.hooks || []).concat.apply(scenario.hooks || [], steps.map(function (s) { return (s.beforeHooks || []).concat(s.afterHooks || []); }));
+        var failedHook = hooks.filter(function (h) { return h.status === 'Failed'; })[0];
+        if (failedHook) { add('hook', failedHook.type + (failedHook.sourceReference ? ' ' + failedHook.sourceReference : '')); return traits; }
+        var failedStep = steps.filter(function (s) { return s.status === 'Failed' && s.errorMessage; })[0];
+        if (failedStep) add('error', errorSignature(failedStep.errorMessage));
+        return traits;
+    }
+
+    // With several builds of one suite in the report a scenario counts once, by its latest result.
+    function latestScenarioNodes(root) {
+        var nodes = [], byPath = {}, order = [];
+        collectScenarioNodes(root, nodes);
+        nodes.forEach(function (n) {
+            var path = getScenarioPathWithinRun(n);
+            if (!byPath[path]) order.push(path);
+            byPath[path] = n;
+        });
+        return order.map(function (path) { return byPath[path]; });
+    }
+
+    // Slower: the scenario took much longer than the longest and the usual time of its earlier passed runs. Durations
+    // vary, so small differences and scenarios with little history say nothing.
+    var SLOWER_MIN_RUNS = 3;
+    var SLOWER_THAN_USUAL = 2;
+    var SLOWER_THAN_LONGEST = 1.5;
+    var SLOWER_MIN_MS = 1000;
+
+    function findSlowdown(currentMs, earlierMs) {
+        if (earlierMs.length < SLOWER_MIN_RUNS) return null;
+        var sorted = earlierMs.slice().sort(function (a, b) { return a - b; });
+        var middle = Math.floor(sorted.length / 2);
+        var usual = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+        if (currentMs < SLOWER_THAN_USUAL * usual || currentMs < SLOWER_THAN_LONGEST * sorted[sorted.length - 1] || currentMs - usual < SLOWER_MIN_MS) return null;
+        return { current: currentMs, usual: usual, runs: sorted.length };
+    }
+
+    function stepsDuration(steps) {
+        return (steps || []).reduce(function (sum, s) { return sum + (s.durationMs || 0); }, 0);
+    }
+
+    function scenarioSlowdown(node) {
+        var scenario = node.scenario;
+        if (!isPassLikeOutcome(scenario.status)) return null;
+        // An earlier run of the scenario counts as in the health analysis: inside the window, and not switched off.
+        var earlier = filterExcludedRuns(scenario.recentRuns)
+            .filter(function (r) { return !isCurrentScenarioRun(node, r) && isPassLikeOutcome(r.outcome); })
+            .slice(0, historyAnalysisWindow || undefined)
+            .map(historicalSnapshotForRunSummary)
+            .filter(function (snapshot) { return snapshot && snapshot.steps && snapshot.steps.length; })
+            .map(function (snapshot) { return stepsDuration(snapshot.steps); });
+        return findSlowdown(stepsDuration(scenario.steps), earlier);
+    }
+
+    function describeSlowdown(s) {
+        return formatDuration(s.current) + ', usually ' + formatDuration(s.usual);
+    }
+
+    function scenarioLinks(nodes, countOf) {
+        var list = el('ol', 'root-summary-list');
+        nodes.forEach(function (n) {
+            var li = el('li', 'root-summary-item');
+            var link = el('button', 'root-summary-link');
+            link.type = 'button';
+            link.title = 'Open ' + nodeDisplayName(n);
+            link.appendChild(statusIcon(n.scenario.status));
+            link.appendChild(el('span', 'root-summary-name', nodeDisplayName(n)));
+            if (countOf) link.appendChild(el('span', 'root-summary-count', countOf(n)));
+            link.addEventListener('click', function () { openInTree(n); });
+            li.appendChild(link);
+            list.appendChild(li);
+        });
+        return list;
+    }
+
+    function appendCommonFailures(container, nodes) {
+        var items = [];
+        nodes.forEach(function (n, index) {
+            var s = n.scenario;
+            if (s.status !== 'Failed' && !isPassLikeOutcome(s.status)) return;
+            var outline = n.parent && n.parent.kind === 'exampleSet' ? n.parent.parent : n;
+            items.push({ id: index, failed: s.status === 'Failed', definition: getScenarioPathWithinRun(outline), traits: failureTraits(s) });
+        });
+        var found = findCommonFailures(items).slice(0, ROOT_SUMMARY_TOP);
+        if (!found.length) return;
+
+        container.appendChild(el('div', 'root-summary-title root-summary-next-title', 'What failed scenarios have in common'));
+        found.forEach(function (c) {
+            var details = el('details', 'root-summary-common');
+            var summary = el('summary', 'root-summary-link');
+            var prefix = c.kind === 'error' ? 'Error: ' : (c.kind === 'hook' ? 'Failed hook: ' : '');
+            summary.appendChild(el('span', 'root-summary-name', prefix + c.labels.join(', ')));
+            var count = c.kind === 'error' || c.kind === 'hook'
+                ? c.failed.length + ' scenarios'
+                : c.failed.length + ' of ' + c.total + ' failed · others ' + c.rest.failed + ' of ' + c.rest.total;
+            summary.appendChild(el('span', 'root-summary-count', count));
+            details.appendChild(summary);
+            details.appendChild(scenarioLinks(c.failed.map(function (id) { return nodes[id]; })));
+            container.appendChild(details);
+        });
+    }
+
+    function appendSlowdowns(container, nodes) {
+        var slower = nodes.map(function (n) { return { node: n, slowdown: scenarioSlowdown(n) }; })
+            .filter(function (s) { return s.slowdown; })
+            .sort(function (a, b) { return (b.slowdown.current - b.slowdown.usual) - (a.slowdown.current - a.slowdown.usual); })
+            .slice(0, ROOT_SUMMARY_TOP);
+        if (!slower.length) return;
+        container.appendChild(el('div', 'root-summary-title root-summary-next-title', 'Much slower than before'));
+        container.appendChild(scenarioLinks(slower.map(function (s) { return s.node; }), function (n) {
+            return describeSlowdown(slower.filter(function (s) { return s.node === n; })[0].slowdown);
+        }));
+    }
+
     // The report's front page: a status donut and the features with the most failed scenarios, so a reader sees at a
     // glance where to look; everything else is reached through the tree as before. Shown on the top root only, and
     // computed here from the scenarios (respecting the active filters), never pre-baked.
@@ -2653,7 +2834,7 @@
             }
         }
         if (failedHooks.length) {
-            side.appendChild(el('div', 'root-summary-title root-summary-hooks-title', 'Hooks that failed outside scenarios'));
+            side.appendChild(el('div', 'root-summary-title root-summary-next-title', 'Hooks that failed outside scenarios'));
             var hookList = el('ol', 'root-summary-list');
             failedHooks.forEach(function (fh) {
                 var li = el('li', 'root-summary-item');
@@ -2672,6 +2853,9 @@
             });
             side.appendChild(hookList);
         }
+        var latest = latestScenarioNodes(root);
+        appendCommonFailures(side, latest);
+        appendSlowdowns(side, latest);
         wrap.appendChild(side);
         // Beside a long list the chart grows, with its legend under it, so the two columns balance.
         if (Math.min(features.length, ROOT_SUMMARY_TOP) + failedHooks.length * 3 >= 5) wrap.classList.add('root-summary-tall');
