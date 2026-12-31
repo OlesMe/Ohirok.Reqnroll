@@ -16,6 +16,13 @@
 | `./scripts/sync-upstream.ps1 -Ref v3.3.5 -ShowDiff` | Shows what changed upstream in the Reqnroll generator files the SDK shadow-copies. |
 | `./examples/ReportShowcase/showcase.ps1` | Runs the showcase test projects over simulated builds and renders every report into `examples/ReportShowcase/output/`. |
 
+## What runs on GitHub
+
+- A draft pull request runs nothing: check it locally with the commands above.
+- A pull request that is ready for review runs the build, the test gate and the packaging smoke tests, and markdownlint when a document changed.
+- The oldest supported versions of the test frameworks run weekly, and when the **CI** workflow is started by hand. Locally: `dotnet build Ohirok.Reqnroll.slnx -c Release -p:OhirokNUnitVersion=4.4.0 -p:OhirokNUnitAdapterVersion=5.2.0`, then `./scripts/run-tests.ps1 -Filter '*NUnit*'`; the other versions are in `ci.yml`.
+- A merge to `main` runs no tests: publishing repeats them all.
+
 ## Report assets
 
 The report's `report.js`, `report.css` and themes live readable in `src/Reporting/Ohirok.Reporting.Core/Rendering/Assets/`; edit those. Release builds (and so the packages) embed minified copies made by `build/AssetMinifier` (NUglify, local names shortened) under the same resource names; Debug builds embed the readable files. `-p:OhirokMinifyAssets=false` turns minification off in Release too. The icons in `report.js` are a Lucide subset written by `build/lucide-icons.js` (usage in its header); bundled fonts live in `Rendering/Assets/Fonts/` with their licenses.

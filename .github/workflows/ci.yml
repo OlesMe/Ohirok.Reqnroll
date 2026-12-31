@@ -1,12 +1,14 @@
 name: CI
 
+# Runs where a machine other than the author's has to confirm the work: a pull request that is ready for review. A draft
+# is checked locally (CONTRIBUTING.md). Not on a push to main: publish.yml repeats the build, the test gate and the
+# packaging tests before anything is published.
 on:
-  push:
-    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     # Documentation and the landing page: nothing to build or test. docs.yml lints, showcase-pages.yml publishes.
     paths-ignore: ['**/*.md', 'site/**']
-  pull_request:
-    paths-ignore: ['**/*.md', 'site/**']
+  workflow_dispatch:
   schedule:
     # Weekly: catches Reqnroll upstream drift in the SDK's shadow copies and newly broken dependencies.
     - cron: '0 5 * * 1'
@@ -14,9 +16,16 @@ on:
 permissions:
   contents: read
 
+# A newer push makes the run of the previous one useless.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -44,8 +53,10 @@ jobs:
   runner-versions:
     # The runner-parity suites against the oldest test-framework versions still supported, so a generator or
     # runtime change that only works on the newest runner is caught. Versions are central properties
-    # (Directory.Packages.props).
+    # (Directory.Packages.props). Weekly and by hand: a change rarely depends on it.
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -75,7 +86,9 @@ jobs:
         run: ./scripts/run-tests.ps1 -Configuration Release -Filter '${{ matrix.filter }}'
 
   packaging-smoke-tests:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -91,10 +104,11 @@ jobs:
 
   report-showcase:
     # Runs the showcase projects over several simulated builds and publishes every report as an artifact, so the
-    # current report can be looked at without running anything locally. Not on push: showcase-pages.yml runs the same
-    # script there and publishes the result.
-    if: github.event_name != 'push'
+    # current report can be looked at without running anything locally. By hand only: showcase-pages.yml runs the same
+    # script on main and publishes the result.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -115,6 +129,7 @@ jobs:
   upstream-drift:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Check Reqnroll shadow copies against upstream main

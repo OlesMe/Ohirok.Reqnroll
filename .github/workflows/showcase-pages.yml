@@ -7,13 +7,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
+      - 'src/Reporting/**'
       - 'examples/ReportShowcase/**'
       - 'site/**'
       - 'assets/**'
-      - 'Directory.Build.props'
-      - 'Directory.Packages.props'
-      - 'GeneratorPluginPackaging.targets'
       - '!**/*.md'
       - '.github/workflows/showcase-pages.yml'
   workflow_dispatch:
@@ -31,6 +28,7 @@ jobs:
   build:
     # The xUnit v3 and TUnit showcase projects run as their built .exe test hosts.
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
