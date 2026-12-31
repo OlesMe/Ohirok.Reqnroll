@@ -19,14 +19,12 @@
 
   <!-- What a runner can express exactly: @sequential on rows is an attribute of NUnit and TUnit only. -->
   <ItemGroup Condition="'$(OhirokRunner)' == 'NUnit' or '$(OhirokRunner)' == 'TUnit'">
-    <ReqnrollFeatureFile Include="..\Features.Sequential\**\*.feature" />
-    <None Include="..\Features.Sequential\**\*.feature" Link="Features.Sequential\%(RecursiveDir)%(Filename)%(Extension)" />
+    <ReqnrollFeatureFile Include="..\Features.Sequential\**\*.feature" Link="Features.Sequential\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Only TUnit has an attribute for a limit above one and for groups: a type that its tests share. -->
   <ItemGroup Condition="'$(OhirokRunner)' == 'TUnit'">
-    <ReqnrollFeatureFile Include="..\Features.Limits\**\*.feature" />
-    <None Include="..\Features.Limits\**\*.feature" Link="Features.Limits\%(RecursiveDir)%(Filename)%(Extension)" />
+    <ReqnrollFeatureFile Include="..\Features.Limits\**\*.feature" Link="Features.Limits\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
