@@ -98,10 +98,10 @@ jobs:
           }
 
           # Whether a package is the same now as in the commit a published version of it was built from (NuGet.org records
-          # that commit in the package's nuspec): its folder, the shared build files, and the central versions of the
+          # that commit in the package's nuspec): its folder, the shared build files and sources (src/Shared), and the central versions of the
           # packages it references (not the whole Directory.Packages.props: a version only tests use changes nothing).
           # Always an array: one file alone would be a string, and @shared would then pass it to git character by character.
-          $shared = @(@('Directory.Build.props', 'GeneratorPluginPackaging.targets') | Where-Object { Test-Path $_ })
+          $shared = @(@('Directory.Build.props', 'GeneratorPluginPackaging.targets', 'src/Shared') | Where-Object { Test-Path $_ })
           function Test-CentralVersionsUnchanged([string]$key, [string]$commit) {
             $names = @(([xml](Get-Content $key -Raw)).Project.ItemGroup.PackageReference | Where-Object { $_ -and $_.Include } | ForEach-Object Include)
             if ($names.Count -eq 0) { return $true }

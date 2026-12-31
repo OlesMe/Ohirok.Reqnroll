@@ -14,7 +14,7 @@ using Reqnroll.Utils;
 namespace Ohirok.Reporting.History.FileSystem.Tests;
 
 /// <summary>
-/// Closes the gap left by <see cref="ScenarioHealthSteps"/>, which exercises
+/// Closes the gap left by <c>ScenarioHealthSteps</c>, which exercises
 /// <see cref="IReportHistoryStorage"/>/ReportHealthAnalyzer directly. This drives the real
 /// <see cref="OhirokReportFormatter"/> through two full, independent, sequential Cucumber Messages
 /// envelope streams (simulating two sequential CI runs sharing one ndjson history backend) via its
@@ -301,11 +301,6 @@ public class FormatterEndToEndHistoryTests
         Assert.That(File.Exists(htmlPath), $"Expected the formatter to have written {htmlPath}.");
         return await File.ReadAllTextAsync(htmlPath);
     }
-
-    /// <summary>One scenario's full minimal lifecycle - just enough real Cucumber Messages for
-    /// EnvelopeModelBuilder to produce one ReportScenario with a stable ScenarioKey and Status.</summary>
-    private static List<Envelope> BuildEnvelopes(string featureUri, string scenarioName, TestStepResultStatus stepStatus) =>
-        BuildEnvelopes(featureUri, new List<(string Name, TestStepResultStatus Status)> { (scenarioName, stepStatus) });
 
     /// <summary>Builds one feature containing N independent single-step scenarios - the
     /// upsert-merge tests need a base run's full scenario set and a rerun covering only a SUBSET of

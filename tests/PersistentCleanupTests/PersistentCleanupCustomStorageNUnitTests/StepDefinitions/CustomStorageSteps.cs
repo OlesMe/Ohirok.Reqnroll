@@ -12,11 +12,11 @@ namespace PersistentCleanupCustomStorageNUnitTests.StepDefinitions;
 public class CustomStorageSteps(ScenarioContext scenarioContext)
 {
     private readonly ScenarioContext _scenarioContext = scenarioContext;
-    private ICleanupService _manager;
-    private InMemoryCleanupStorage _storageA;
-    private InMemoryCleanupStorage _storageB;
-    private InMemoryCleanupStorage _customStorage;
-    private Exception _caughtException;
+    private ICleanupService _manager = null!;
+    private InMemoryCleanupStorage _storageA = null!;
+    private InMemoryCleanupStorage _storageB = null!;
+    private InMemoryCleanupStorage _customStorage = null!;
+    private Exception? _caughtException;
 
     [Given("I have a custom in-memory storage")]
     public async Task GivenCustomStorage()
@@ -58,14 +58,14 @@ public class CustomStorageSteps(ScenarioContext scenarioContext)
     public void GivenNoManagerStorage()
     {
         // Manager created without storage in When step
-        _manager = CreateManagerWithStorage(null);
+        _manager = CreateManagerWithStorage(null!);
     }
 
     [When("I configure manager with custom storage")]
     public void WhenConfigureCustomStorage()
     {
         if (_manager == null)
-            _manager = CreateManagerWithStorage(null);
+            _manager = CreateManagerWithStorage(null!);
 
         _manager.UseStorage(_customStorage);
     }
@@ -208,7 +208,7 @@ public class CustomStorageSteps(ScenarioContext scenarioContext)
             .FirstOrDefault(r => r.Status == CleanupStatus.Failed);
 
         Assert.That(failed, Is.Not.Null);
-        Assert.That(failed.AttemptCount, Is.EqualTo(expectedAttempts));
+        Assert.That(failed!.AttemptCount, Is.EqualTo(expectedAttempts));
     }
 
     [Then("storage A should still be active")]
@@ -269,6 +269,7 @@ public class CustomStorageSteps(ScenarioContext scenarioContext)
     }
 
     [Then("all {int} should have status Completed")]
+    [Then("custom storage should show {int} completed records")]
     public void ThenAllCompleted(int expected)
     {
         var completed = _customStorage.Records
@@ -284,15 +285,6 @@ public class CustomStorageSteps(ScenarioContext scenarioContext)
             .Count(r => r.Status == CleanupStatus.Pending);
 
         Assert.That(pending, Is.EqualTo(expected));
-    }
-
-    [Then("custom storage should show {int} completed records")]
-    public void ThenCustomStorageCompleted(int expected)
-    {
-        var completed = _customStorage.Records
-            .Count(r => r.Status == CleanupStatus.Completed);
-
-        Assert.That(completed, Is.EqualTo(expected));
     }
 
     [BeforeScenario]

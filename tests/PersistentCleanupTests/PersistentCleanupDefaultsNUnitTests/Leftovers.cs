@@ -23,7 +23,7 @@ public static class Leftovers
         storage.SaveAsync(new CleanupRecord
         {
             Id = "leftover",
-            TypeName = typeof(Leftovers).FullName,
+            TypeName = typeof(Leftovers).FullName!,
             MethodKey = nameof(DeleteSlowly),
             Signature = string.Empty,
             ArgumentsJson = "[]",

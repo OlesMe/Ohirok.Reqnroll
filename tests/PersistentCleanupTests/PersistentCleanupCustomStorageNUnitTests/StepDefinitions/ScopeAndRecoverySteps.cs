@@ -149,7 +149,7 @@ public class ScopeAndRecoverySteps(ScenarioContext scenarioContext)
     {
         Id = Guid.NewGuid().ToString("N"),
         Scope = string.Empty,
-        TypeName = typeof(TestCleanups).FullName,
+        TypeName = typeof(TestCleanups).FullName!,
         MethodKey = methodKey,
         Signature = "System.String",
         ArgumentsJson = JsonSerializer.Serialize(new[] { user }),

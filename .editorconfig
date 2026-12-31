@@ -90,3 +90,8 @@ dotnet_diagnostic.S108.severity = none
 # A pattern stands next to what it checks.
 dotnet_diagnostic.SYSLIB1045.severity = none
 dotnet_diagnostic.CA1310.severity = none
+# Exceptions, counters and endless loops of a test stand for those of a user.
+dotnet_diagnostic.S2190.severity = none
+dotnet_diagnostic.S2696.severity = none
+dotnet_diagnostic.S3871.severity = none
+dotnet_diagnostic.S3928.severity = none

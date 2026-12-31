@@ -16,7 +16,7 @@ public class ParallelCleanupSteps(ICleanupService cleanupManager, ScenarioContex
     private readonly ScenarioContext _scenarioContext = scenarioContext;
     private readonly List<(string Resource, string Id, int Order)> _registered = [];
     private readonly Lock _registeredLock = new();
-    private string _scenarioId;
+    private string _scenarioId = "";
 
     [Scope(Tag = "parallel")]
     [Given("I have a unique test identifier")]

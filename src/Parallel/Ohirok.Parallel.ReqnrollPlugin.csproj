@@ -5,6 +5,8 @@
     <Description>Reqnroll plugin for control over what runs at once: marked steps of a scenario run concurrently and their failures are reported together, and scenarios are limited to one at a time, a few at a time, groups, or alone. Experimental.</Description>
     <PackageTags>reqnroll bdd gherkin cucumber test-automation parallel async steps scenarios sequential</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- The script in tools is for the user to run; NuGet does not have to. -->
+    <NoWarn>$(NoWarn);NU5111</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

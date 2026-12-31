@@ -93,11 +93,7 @@ public sealed class Steps(IReqnrollOutputHelper output, ScenarioContext context,
     }
 
     [Then("check {word} fails after {int} ms")]
-    public async Task Fails(string name, int ms)
-    {
-        await Task.Delay(ms);
-        throw new InvalidOperationException($"{name} is wrong");
-    }
+    public Task Fails(string name, int ms) => AttributeFails(name, ms);
 
 
     private readonly TaskCompletionSource _firstEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);

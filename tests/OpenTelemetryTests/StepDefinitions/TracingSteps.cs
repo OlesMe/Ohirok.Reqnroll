@@ -138,8 +138,8 @@ public sealed class TracingSteps(ScenarioContext scenario)
     {
         var parent = ChildOf(ScenarioSpan(), parentName);
         parent.ShouldNotBeNull($"no span '{parentName}' under the scenario");
-        SpanRecorder.All.ShouldContain(a => a.Source.Name == "Tests.App" && a.DisplayName == activity && a.ParentSpanId == parent!.SpanId,
-            $"'{activity}' is not under '{parentName}' [{parent!.SpanId}]. Recorded: "
+        SpanRecorder.All.ShouldContain(a => a.Source.Name == "Tests.App" && a.DisplayName == activity && a.ParentSpanId == parent.SpanId,
+            $"'{activity}' is not under '{parentName}' [{parent.SpanId}]. Recorded: "
             + string.Join("; ", SpanRecorder.All.Where(a => a.TraceId == parent.TraceId || a.Source.Name == "Tests.App")
                 .Select(a => $"{a.DisplayName} [{a.SpanId} <- {a.ParentSpanId}]")));
     }
