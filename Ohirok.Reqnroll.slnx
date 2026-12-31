@@ -91,6 +91,7 @@
     <Project Path="src/PluginChains.Sdk/Ohirok.Reqnroll.PluginChains.Sdk.csproj" />
     <Project Path="src/Repeat/Ohirok.Repeat.ReqnrollPlugin.csproj" />
     <Project Path="src/Retry/Ohirok.Retry.ReqnrollPlugin.csproj" />
+    <Project Path="src/Secrets/Ohirok.Secrets.ReqnrollPlugin.csproj" />
     <Project Path="src/SoftAssert/Ohirok.SoftAssert.ReqnrollPlugin.csproj" />
     <Project Path="src/Variants/Ohirok.Variants.ReqnrollPlugin.csproj" />
     <Project Path="src/StepHashtags/Ohirok.StepHashtags.ReqnrollPlugin.csproj" />
@@ -206,6 +207,17 @@
     <Project Path="tests/RetryTests/RetryTests.Shared/RetryTests.Shared.csproj" />
     <Project Path="tests/RetryTests/RetryXunitTests.Negative/RetryXunitTests.Negative.csproj" />
     <Project Path="tests/RetryTests/RetryXunitTests/RetryXunitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/SecretsTests/">
+    <File Path="tests/SecretsTests/SecretsTests.Runner.props" />
+    <File Path="tests/SecretsTests/expected-failures.json" />
+    <Project Path="tests/SecretsTests/SecretsMsTestTests.Negative/SecretsMsTestTests.Negative.csproj" />
+    <Project Path="tests/SecretsTests/SecretsNUnitTests.Negative/SecretsNUnitTests.Negative.csproj" />
+    <Project Path="tests/SecretsTests/SecretsTUnitTests.Negative/SecretsTUnitTests.Negative.csproj" />
+    <Project Path="tests/SecretsTests/SecretsXunitTests.Negative/SecretsXunitTests.Negative.csproj" />
+  </Folder>
+  <Folder Name="/tests/SecretsUnitTests/">
+    <Project Path="tests/SecretsUnitTests/SecretsNUnitTests/SecretsNUnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/SoftAssertTests/">
     <File Path="tests/SoftAssertTests/SoftAssertTests.Runner.props" />

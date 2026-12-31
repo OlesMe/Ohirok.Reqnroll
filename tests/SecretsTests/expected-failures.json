@@ -1,0 +1,25 @@
+[
+  {
+    "scenario": "FAIL_A_secret_in_an_error",
+    "error": "InvalidOperationException: no user with the password \\*\\*\\*!",
+    "attempts": "1"
+  },
+  {
+    "scenario": "FAIL_A_long_secret_that_the_trace_shortens",
+    "error": "InvalidOperationException: no such user",
+    "attempts": "1",
+    "log": "122 characters"
+  },
+  {
+    "scenario": "FAIL_A_secret_in_the_output",
+    "error": "InvalidOperationException: no such user",
+    "attempts": "1",
+    "log": "(?s)plain \\*\\*\\* end.*json \\{\"password\":\"\\*\\*\\*\"\\} end.*url https://shop\\.test/\\?p=\\*\\*\\* end.*form p=\\*\\*\\* end.*html <b>\\*\\*\\*</b> end.*short abc end",
+    "noLog": "Kav"
+  },
+  {
+    "scenario": "FAIL_A_secret_in_a_table_and_a_text_file",
+    "error": "InvalidOperationException: no such user",
+    "attempts": "1"
+  }
+]
