@@ -12,6 +12,12 @@ each be set to either a literal file path or the name of a built-in asset (e.g.
 **no automatic sync** - if you maintain one of these, use this log to decide whether a given change
 affects your fork. Entries start 2026-11-02; earlier changes are not individually listed here.
 
+## 2026-12-31 - what failures have in common, slower scenarios
+
+- `buildRootSummary` adds two lists under the failing features: `appendCommonFailures` (`details.root-summary-common`) and
+  `appendSlowdowns`. `renderScenarioDetail` adds `div.scenario-slower` under the history strip. The payload is unchanged.
+- `.root-summary-hooks-title` is now `.root-summary-next-title`, used by every title after the first.
+
 ## 2026-12-07 - mark on parallel steps, output between steps
 
 - Payload: `steps[].parallel` is `true` for a step that ran in parallel; `steps[].outputAfter` and

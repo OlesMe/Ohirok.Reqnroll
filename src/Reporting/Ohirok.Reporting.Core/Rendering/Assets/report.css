@@ -1690,8 +1690,18 @@ details[open] > summary::before {
     font-variant-numeric: tabular-nums;
 }
 
-.root-summary-hooks-title {
+.root-summary-next-title {
     margin-top: 0.75rem;
+}
+
+.root-summary-common > .root-summary-list {
+    margin-left: 1rem;
+}
+
+.scenario-slower {
+    margin-top: 0.35rem;
+    color: var(--muted-text-color);
+    font-size: 0.85rem;
 }
 
 .root-summary-item .hook-error {
