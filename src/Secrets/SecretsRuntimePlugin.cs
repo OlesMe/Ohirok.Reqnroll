@@ -34,6 +34,7 @@ public sealed class SecretsRuntimePlugin : IRuntimePlugin
                 container.Resolve<IColorOutputTheme>(),
                 container.Resolve<IColorOutputHelper>()));
             args.ObjectContainer.RegisterChainLink<IReqnrollOutputHelper, ReqnrollOutputHelper, MaskingOutputHelper>(order: MaskingOutputHelper.Order);
+            args.ObjectContainer.RegisterChainLink<ITestExecutionEngine, TestExecutionEngine, MaskingExecutionEngine>();
         };
     }
 }

@@ -31,6 +31,18 @@ public class RunnerOutputTests
         Assert.That(written.Lines, Has.None.Contains(Secret));
     }
 
+    [Test]
+    public void The_Engine_Gives_The_Runner_A_Masked_Error()
+    {
+        TestSecrets.Clear();
+        TestSecrets.Hide(Secret);
+        var builder = new ContainerBuilder();
+        using var global = builder.CreateGlobalContainer(typeof(RunnerOutputTests).Assembly);
+        using var thread = builder.CreateTestThreadContainer(global);
+
+        Assert.That(thread.Resolve<ITestExecutionEngine>(), Is.TypeOf<MaskingExecutionEngine>());
+    }
+
     private sealed class Written : ITraceListener
     {
         public List<string> Lines { get; } = [];

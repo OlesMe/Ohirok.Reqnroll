@@ -4,6 +4,7 @@ using Reqnroll.Bindings;
 using Reqnroll.Bindings.Reflection;
 using Reqnroll.Formatters;
 using Reqnroll.Formatters.PubSub;
+using Reqnroll.Infrastructure;
 using Reqnroll.Tracing;
 
 namespace Ohirok.Secrets;
@@ -56,4 +57,41 @@ internal sealed class MaskingOutputHelper(IReqnrollOutputHelper inner) : IReqnro
     public void WriteLine(string format, params object[] args) => WriteLine(string.Format(format, args));
 
     public void AddAttachment(string filePath) => inner.AddAttachment(filePath);
+}
+
+/// <summary>The last place an error of a step or a hook goes through before the test runner gets it. Retry, XFail and the hooks
+/// have seen it as it was thrown.</summary>
+internal sealed class MaskingExecutionEngine(ITestExecutionEngine inner) : ITestExecutionEngine
+{
+    public FeatureContext FeatureContext => inner.FeatureContext;
+    public ScenarioContext ScenarioContext => inner.ScenarioContext;
+    public ITestThreadContext TestThreadContext => inner.TestThreadContext;
+
+    public Task OnTestRunStartAsync() => MaskAsync(inner.OnTestRunStartAsync());
+    public Task OnTestRunEndAsync() => MaskAsync(inner.OnTestRunEndAsync());
+    public Task OnFeatureStartAsync(FeatureInfo featureInfo) => MaskAsync(inner.OnFeatureStartAsync(featureInfo));
+    public Task OnFeatureEndAsync() => MaskAsync(inner.OnFeatureEndAsync());
+    public void OnScenarioInitialize(ScenarioInfo scenarioInfo, RuleInfo ruleInfo) => inner.OnScenarioInitialize(scenarioInfo, ruleInfo);
+    public Task OnScenarioStartAsync() => MaskAsync(inner.OnScenarioStartAsync());
+    public Task OnAfterLastStepAsync() => MaskAsync(inner.OnAfterLastStepAsync());
+    public Task OnScenarioEndAsync() => MaskAsync(inner.OnScenarioEndAsync());
+    public Task OnScenarioSkippedAsync() => MaskAsync(inner.OnScenarioSkippedAsync());
+
+    public Task StepAsync(StepDefinitionKeyword stepDefinitionKeyword, string keyword, string text, string multilineTextArg, Table tableArg)
+        => MaskAsync(inner.StepAsync(stepDefinitionKeyword, keyword, text, multilineTextArg, tableArg));
+
+    public void Pending() => inner.Pending();
+
+    private static async Task MaskAsync(Task call)
+    {
+        try
+        {
+            await call;
+        }
+        catch (System.Exception exception)
+        {
+            ExceptionMask.Apply(exception);
+            throw;
+        }
+    }
 }

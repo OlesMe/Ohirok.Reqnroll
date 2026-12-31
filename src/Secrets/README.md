@@ -27,16 +27,20 @@ public static class Settings
 | --- | --- |
 | Cucumber messages, Reqnroll's HTML report, the Ohirok report and its history | step texts, tables, errors with stack traces, output, text attachments (`text/*`, JSON, XML, YAML) |
 | Output of the test runner | what Reqnroll writes there: step texts, arguments, errors, output |
+| The error the test runner reports, in the console and in the TRX file | the message of the exception and of the ones inside it |
 
 A value is also found as it is written in JSON, in a URL or a form, and in HTML.
+
+The message of an exception is changed in the exception itself, at the very end of the scenario or hook: its type and stack
+trace stay, and Retry, XFail and your hooks see the message as it was thrown.
 
 `TestSecrets.MaskIn(text)` does the same for text that goes elsewhere, such as the log of your application.
 
 ## What is not hidden
 
-- **The error the test runner reports itself.** The runner takes the message from the exception, which keeps its type and text
-  for Retry, XFail and your hooks. So an exception with a secret in its message shows it in the console and in the TRX file.
-  Mask the message where you throw it: `throw new LoginException(TestSecrets.MaskIn(response))`.
+- **An exception that builds its text itself**, not from the message given to `Exception`. A warning in the output names its type.
+  Mask the text where you throw it: `throw new LoginException(TestSecrets.MaskIn(response))`.
+- An error that does not come from a step or a hook, for example a time limit of the test runner.
 - Images, archives and other binary attachments.
 - The attached files themselves: the copy in the messages and reports is masked, the file on the disk is not, and some test
   runners add that file to their results.
