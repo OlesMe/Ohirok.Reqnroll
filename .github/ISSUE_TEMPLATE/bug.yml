@@ -1,7 +1,14 @@
 name: Bug report
 description: Something in an Ohirok package does not behave as documented.
-labels: [bug]
+type: Bug
 body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [sdk, plugins, report, build, docs]
+    validations:
+      required: true
   - type: input
     id: package
     attributes:

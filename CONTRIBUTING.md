@@ -91,6 +91,25 @@ Packages are published by the **Publish to NuGet** workflow (Actions → Run wor
 - Every run builds and tests the whole repository and runs the packaging smoke tests against all packages of that commit, whatever it publishes.
 - **GitHub Release.** After publishing, the run creates the GitHub Release `vX.Y.Z` with the packages it pushed and the changes since the previous release, or appends the packages to it when they join an existing release. It is a page for people; nothing reads it or its tag back. Creating a release by hand does not publish anything.
 
+## Issues
+
+An issue starts from a form: a bug report or a feature request. The form is all that is needed from outside; the rest is set by the owner.
+
+| Field | Rule |
+|---|---|
+| Title | What will be true when it is done, or what is wrong. |
+| Type | Always: `Bug`, `Feature` or `Task`. |
+| Priority | Always one label: `priority: high`, `medium` or `low`. `critical` is for a published package that is broken. |
+| Area | Always one label: `area: sdk`, `area: plugins`, `area: report`, `area: build`, `area: docs`. |
+| `decision` | A label on what waits for an answer of the owner. It goes away with the answer. |
+| Milestone | The release it is planned for. None means: not planned. |
+| Parent, blocked by | The relations of GitHub, and not only a number in the text. |
+| Assignee | Set when the work starts. |
+| Text | Why, then what is to be done as a list, then what is left open. |
+| Closing | By `Closes #N` in the pull request. "Not planned" has its reason in a comment. |
+
+Dates and estimates stay empty.
+
 ## Pull requests
 
 - Keep each package's README in sync with its behaviour; the README is also the package page on nuget.org.
