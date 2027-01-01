@@ -72,12 +72,12 @@ jobs:
             filter: '*Xunit*'
           # The packages are built with the lowest dependencies (Directory.Packages.props). The tests reach SQLite and
           # OpenTelemetry, so they run those packages with the newest releases. The other databases have no tests without
-          # a server: their plugins are only compiled with the newest drivers.
+          # a server: their plugins are only compiled with the newest drivers. Npgsql after 8 has no netstandard2.0.
           - name: newest dependencies
             props: >-
               -p:CentralPackageFloatingVersionsEnabled=true -p:OhirokSqliteVersion=* -p:OhirokOpenTelemetryVersion=*
               -p:OhirokCosmosMinimum=* -p:OhirokSqlClientMinimum=* -p:OhirokMongoDbMinimum=* -p:OhirokMySqlMinimum=*
-              -p:OhirokNpgsqlMinimum=* -p:OhirokRedisMinimum=* -p:OhirokNewtonsoftJsonMinimum=*
+              -p:OhirokNpgsqlMinimum=8.* -p:OhirokRedisMinimum=* -p:OhirokNewtonsoftJsonMinimum=*
             filter: '*'
     name: runner-versions (${{ matrix.name }})
     steps:
