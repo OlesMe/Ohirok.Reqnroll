@@ -51,8 +51,8 @@ jobs:
           if-no-files-found: ignore
 
   runner-versions:
-    # The runner-parity suites against the oldest test-framework versions still supported, so a generator or
-    # runtime change that only works on the newest runner is caught. Versions are central properties
+    # The runner-parity suites against the oldest test-framework versions still supported, and all suites with the newest dependencies, so a generator or
+    # runtime change that only works on one side is caught. Versions are central properties
     # (Directory.Packages.props). Weekly and by hand: a change rarely depends on it.
     if: github.event_name != 'pull_request'
     runs-on: windows-latest
@@ -70,6 +70,15 @@ jobs:
           - name: xUnit v3 3.x
             props: -p:OhirokXunitV3Version=3.2.2 -p:OhirokXunitRunnerVersion=3.1.5
             filter: '*Xunit*'
+          # The packages are built with the lowest dependencies (Directory.Packages.props). The tests reach SQLite and
+          # OpenTelemetry, so they run those packages with the newest releases. The other databases have no tests without
+          # a server: their plugins are only compiled with the newest drivers.
+          - name: newest dependencies
+            props: >-
+              -p:CentralPackageFloatingVersionsEnabled=true -p:OhirokSqliteVersion=* -p:OhirokOpenTelemetryVersion=*
+              -p:OhirokCosmosMinimum=* -p:OhirokSqlClientMinimum=* -p:OhirokMongoDbMinimum=* -p:OhirokMySqlMinimum=*
+              -p:OhirokNpgsqlMinimum=* -p:OhirokRedisMinimum=* -p:OhirokNewtonsoftJsonMinimum=*
+            filter: '*'
     name: runner-versions (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7

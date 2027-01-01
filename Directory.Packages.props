@@ -20,10 +20,32 @@
     <OhirokTestSdkVersion Condition="'$(OhirokTestSdkVersion)' == ''">18.13.0</OhirokTestSdkVersion>
   </PropertyGroup>
 
+  <!-- The dependencies of the packages. A version in a package is the lowest that its users can have, so the projects
+       under src/ are built with the minimums: the oldest that the code works with and that brings no package with a known vulnerability. -->
+  <PropertyGroup Label="Minimums of the packages">
+    <OhirokReqnrollMinimum>3.3.2</OhirokReqnrollMinimum>
+    <OhirokCosmosMinimum>3.31.0</OhirokCosmosMinimum>
+    <OhirokSqlClientMinimum>5.2.2</OhirokSqlClientMinimum>
+    <OhirokSqliteMinimum>8.0.30</OhirokSqliteMinimum>
+    <OhirokMongoDbMinimum>3.9.0</OhirokMongoDbMinimum>
+    <OhirokMySqlMinimum>2.6.1</OhirokMySqlMinimum>
+    <OhirokNewtonsoftJsonMinimum>13.0.1</OhirokNewtonsoftJsonMinimum>
+    <OhirokNpgsqlMinimum>8.0.3</OhirokNpgsqlMinimum>
+    <OhirokOpenTelemetryMinimum>1.15.3</OhirokOpenTelemetryMinimum>
+    <OhirokRedisMinimum>2.6.80</OhirokRedisMinimum>
+    <OhirokSystemTextJsonMinimum>8.0.5</OhirokSystemTextJsonMinimum>
+  </PropertyGroup>
+
+  <!-- The dependencies that tests run with: the minimums, or what the command line says, the newest in the weekly CI. -->
+  <PropertyGroup Label="Versions of the dependencies in tests">
+    <OhirokSqliteVersion Condition="'$(OhirokSqliteVersion)' == ''">$(OhirokSqliteMinimum)</OhirokSqliteVersion>
+    <OhirokOpenTelemetryVersion Condition="'$(OhirokOpenTelemetryVersion)' == ''">$(OhirokOpenTelemetryMinimum)</OhirokOpenTelemetryVersion>
+  </PropertyGroup>
+
   <ItemGroup Label="Reqnroll">
     <PackageVersion Include="Reqnroll" Version="$(OhirokReqnrollVersion)" />
     <PackageVersion Include="NUglify" Version="1.24.0" />
-    <PackageVersion Include="Reqnroll.CustomPlugin" Version="$(OhirokReqnrollVersion)" />
+    <PackageVersion Include="Reqnroll.CustomPlugin" Version="$(OhirokReqnrollMinimum)" />
     <PackageVersion Include="Reqnroll.NUnit" Version="$(OhirokReqnrollVersion)" />
     <PackageVersion Include="Reqnroll.MsTest" Version="$(OhirokReqnrollVersion)" />
     <PackageVersion Include="Reqnroll.xunit.v3" Version="$(OhirokReqnrollVersion)" />
@@ -59,18 +81,25 @@
 
   <ItemGroup Label="Library dependencies">
     <PackageVersion Include="Catchy.ReqnrollPlugin" Version="0.0.14" />
-    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.63.3" />
-    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.1" />
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.14" />
-    <PackageVersion Include="MongoDB.Driver" Version="3.13.0" />
-    <PackageVersion Include="MySqlConnector" Version="2.6.2" />
-    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageVersion Include="Npgsql" Version="8.0.8" />
-    <PackageVersion Include="OpenTelemetry" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
-    <PackageVersion Include="StackExchange.Redis" Version="3.4.31" />
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="$(OhirokCosmosMinimum)" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="$(OhirokSqlClientMinimum)" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(OhirokSqliteMinimum)" />
+    <PackageVersion Include="MongoDB.Driver" Version="$(OhirokMongoDbMinimum)" />
+    <PackageVersion Include="MySqlConnector" Version="$(OhirokMySqlMinimum)" />
+    <PackageVersion Include="Newtonsoft.Json" Version="$(OhirokNewtonsoftJsonMinimum)" />
+    <PackageVersion Include="Npgsql" Version="$(OhirokNpgsqlMinimum)" />
+    <PackageVersion Include="OpenTelemetry" Version="$(OhirokOpenTelemetryMinimum)" />
+    <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="$(OhirokOpenTelemetryMinimum)" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="$(OhirokOpenTelemetryMinimum)" />
+    <PackageVersion Include="StackExchange.Redis" Version="$(OhirokRedisMinimum)" />
+    <PackageVersion Include="System.Text.Json" Version="$(OhirokSystemTextJsonMinimum)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Library dependencies in tests" Condition="!$(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/'))">
+    <PackageVersion Update="Microsoft.Data.Sqlite" Version="$(OhirokSqliteVersion)" />
+    <PackageVersion Update="OpenTelemetry" Version="$(OhirokOpenTelemetryVersion)" />
+    <PackageVersion Update="OpenTelemetry.Exporter.Console" Version="$(OhirokOpenTelemetryVersion)" />
+    <PackageVersion Update="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="$(OhirokOpenTelemetryVersion)" />
   </ItemGroup>
 
 </Project>
