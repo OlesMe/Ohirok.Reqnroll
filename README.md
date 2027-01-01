@@ -287,6 +287,12 @@ Raise an issue, open a discussion, propose a PR, fork it, or just use it — I'l
 | `Ohirok.Reporting.History.Sqlite.ReqnrollPlugin`, `Ohirok.Reporting.History.FileSystem.ReqnrollPlugin`, `Ohirok.Reporting.History.PostgreSql.ReqnrollPlugin`, `Ohirok.Reporting.History.MsSql.ReqnrollPlugin`, `Ohirok.Reporting.History.MySql.ReqnrollPlugin`, `Ohirok.Reporting.History.MongoDb.ReqnrollPlugin`, `Ohirok.Reporting.History.CosmosDb.ReqnrollPlugin`, `Ohirok.Reporting.History.Redis.ReqnrollPlugin` | Run-history storage backends |
 | `Ohirok.Reporting.History.CustomStorage.ReqnrollPlugin` | Run history with your own `IReportHistoryStorage` |
 
+### Versions
+
+The packages need Reqnroll 3.3.2 or later; `Ohirok.SoftAssert.ReqnrollPlugin` needs 3.3.4. Other dependencies, such as database drivers, are the oldest versions that work and have no known vulnerability, so a newer one can be used directly.
+
+Every week the tests also run with the oldest supported NUnit, MSTest and xUnit v3, and with the newest SQLite and OpenTelemetry. The other databases have no tests here, as they need a server: their plugins are only compiled with the oldest and the newest drivers that support .NET Standard 2.0.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The SDK contains code adapted from Reqnroll (BSD 3-Clause), and the report embeds a few third-party icons and fonts (ISC, SIL OFL 1.1); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
