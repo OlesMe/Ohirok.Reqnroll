@@ -80,7 +80,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Library dependencies">
-    <PackageVersion Include="Catchy.ReqnrollPlugin" Version="0.0.14" />
+    <PackageVersion Include="Catchy.ReqnrollPlugin" Version="0.0.15" />
     <PackageVersion Include="Microsoft.Azure.Cosmos" Version="$(OhirokCosmosMinimum)" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="$(OhirokSqlClientMinimum)" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(OhirokSqliteMinimum)" />
