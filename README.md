@@ -289,7 +289,7 @@ Raise an issue, open a discussion, propose a PR, fork it, or just use it — I'l
 
 ### Versions
 
-The packages need Reqnroll 3.3.2 or later; `Ohirok.SoftAssert.ReqnrollPlugin` needs 3.3.4. Other dependencies, such as database drivers, are the oldest versions that work and have no known vulnerability, so a newer one can be used directly.
+The packages need Reqnroll 3.3.2 or later. Other dependencies, such as database drivers, are the oldest versions that work and have no known vulnerability, so a newer one can be used directly.
 
 Every week the tests also run with the oldest supported NUnit, MSTest and xUnit v3, and with the newest SQLite and OpenTelemetry. The other databases have no tests here, as they need a server: their plugins are only compiled with the oldest and the newest drivers that support .NET Standard 2.0.
 
