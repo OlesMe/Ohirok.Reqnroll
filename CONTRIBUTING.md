@@ -31,7 +31,9 @@ The version of a dependency in a package is the lowest that its users can have: 
 - brings no package with a known vulnerability, also not through its own dependencies,
 - works after an update: the assembly built with it runs with the newest release.
 
-Raise one only when a fix or a feature needs it, and never add an upper limit such as `[3.0,4.0)`: it keeps users from a new major version that works.
+The newest version is where the work starts, and the minimum follows from the API that the code uses. There is one way through the code, without a second one for older versions: when a newer API makes the code clearly simpler or gives users something they notice, the minimum goes up, and those who stay on an older version keep the previous package. Without such a gain it stays. Never add an upper limit such as `[3.0,4.0)`: it keeps users from a new major version that works.
+
+Before a release with new features, read what the newer versions of the dependencies brought.
 
 The databases other than SQLite have no tests here, as they need a server.
 
