@@ -11,13 +11,13 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 
     <OhirokReqnrollVersion Condition="'$(OhirokReqnrollVersion)' == ''">3.3.4</OhirokReqnrollVersion>
-    <OhirokNUnitVersion Condition="'$(OhirokNUnitVersion)' == ''">5.0.0</OhirokNUnitVersion>
-    <OhirokNUnitAdapterVersion Condition="'$(OhirokNUnitAdapterVersion)' == ''">6.3.1</OhirokNUnitAdapterVersion>
+    <OhirokNUnitVersion Condition="'$(OhirokNUnitVersion)' == ''">5.1.0</OhirokNUnitVersion>
+    <OhirokNUnitAdapterVersion Condition="'$(OhirokNUnitAdapterVersion)' == ''">6.4.0</OhirokNUnitAdapterVersion>
     <OhirokMSTestVersion Condition="'$(OhirokMSTestVersion)' == ''">4.5.3</OhirokMSTestVersion>
-    <OhirokXunitV3Version Condition="'$(OhirokXunitV3Version)' == ''">4.0.3</OhirokXunitV3Version>
-    <OhirokXunitRunnerVersion Condition="'$(OhirokXunitRunnerVersion)' == ''">4.0.1</OhirokXunitRunnerVersion>
-    <OhirokTUnitVersion Condition="'$(OhirokTUnitVersion)' == ''">1.87.0</OhirokTUnitVersion>
-    <OhirokTestSdkVersion Condition="'$(OhirokTestSdkVersion)' == ''">18.12.0</OhirokTestSdkVersion>
+    <OhirokXunitV3Version Condition="'$(OhirokXunitV3Version)' == ''">4.0.4</OhirokXunitV3Version>
+    <OhirokXunitRunnerVersion Condition="'$(OhirokXunitRunnerVersion)' == ''">4.0.2</OhirokXunitRunnerVersion>
+    <OhirokTUnitVersion Condition="'$(OhirokTUnitVersion)' == ''">1.96.0</OhirokTUnitVersion>
+    <OhirokTestSdkVersion Condition="'$(OhirokTestSdkVersion)' == ''">18.13.0</OhirokTestSdkVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Reqnroll">
