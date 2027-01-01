@@ -96,7 +96,7 @@ Packages are published by the **Publish to NuGet** workflow (Actions → Run wor
 An issue starts from a form: a bug report or a feature request. The form is all that is needed from outside; the rest is set by the owner.
 
 | Field | Rule |
-|---|---|
+| --- | --- |
 | Title | What will be true when it is done, or what is wrong. |
 | Type | Always: `Bug`, `Feature` or `Task`. |
 | Priority | Always one label: `priority: high`, `medium` or `low`. `critical` is for a published package that is broken. |
