@@ -51,8 +51,8 @@ jobs:
           if-no-files-found: ignore
 
   runner-versions:
-    # The runner-parity suites against the oldest test-framework versions still supported, and all suites with the newest dependencies, so a generator or
-    # runtime change that only works on one side is caught. Versions are central properties
+    # The runner-parity suites against the oldest test-framework versions still supported, and all suites with the newest
+    # dependencies, so a change that only works on one side is caught. Versions are central properties
     # (Directory.Packages.props). Weekly and by hand: a change rarely depends on it.
     if: github.event_name != 'pull_request'
     runs-on: windows-latest
