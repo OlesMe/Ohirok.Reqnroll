@@ -20,8 +20,22 @@
 
 - A draft pull request runs nothing: check it locally with the commands above.
 - A pull request that is ready for review runs the build, the test gate and the packaging smoke tests, and markdownlint when a document changed.
-- The oldest supported versions of the test frameworks run weekly, and when the **CI** workflow is started by hand. Locally: `dotnet build Ohirok.Reqnroll.slnx -c Release -p:OhirokNUnitVersion=4.4.0 -p:OhirokNUnitAdapterVersion=5.2.0`, then `./scripts/run-tests.ps1 -Filter '*NUnit*'`; the other versions are in `ci.yml`.
+- The oldest supported versions of the test frameworks run weekly, and when the **CI** workflow is started by hand. Locally: `dotnet build Ohirok.Reqnroll.slnx -c Release -p:OhirokNUnitVersion=4.4.0 -p:OhirokNUnitAdapterVersion=5.2.0`, then `./scripts/run-tests.ps1 -Filter '*NUnit*'`; the other versions are in `ci.yml`. The same job builds and tests with the newest releases of the packages' dependencies.
 - A merge to `main` runs no tests: publishing repeats them all.
+
+## Dependencies of the packages
+
+The version of a dependency in a package is the lowest that its users can have: a project that references an older one gets NU1605. So `src` is built with the minimums in `Directory.Packages.props`. A minimum is the oldest version that
+
+- the code compiles and works with,
+- brings no package with a known vulnerability, also not through its own dependencies,
+- works after an update: the assembly built with it runs with the newest release.
+
+The newest version is where the work starts, and the minimum follows from the API that the code uses. There is one way through the code, without a second one for older versions: when a newer API makes the code clearly simpler or gives users something they notice, the minimum goes up, and those who stay on an older version keep the previous package. Without such a gain it stays. Never add an upper limit such as `[3.0,4.0)`: it keeps users from a new major version that works.
+
+Before a release with new features, read what the newer versions of the dependencies brought.
+
+The databases other than SQLite have no tests here, as they need a server.
 
 ## Report assets
 
